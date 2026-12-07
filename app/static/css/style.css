@@ -321,3 +321,15 @@ button, input, textarea, select { font: inherit; color: inherit; }
   margin-top: 24px; padding-top: 16px;
   font-size: 11px; color: var(--texte-2);
 }
+
+/* ---------- Mon modèle : aperçu du PDF avec repères ---------- */
+.apercu-pdf { position: relative; margin-top: 14px; border-radius: 8px; overflow: hidden; background: #fff; }
+.apercu-pdf img { display: block; width: 100%; height: auto; }
+.repere-zone { position: absolute; background: rgba(255, 214, 10, .35); outline: 1px solid rgba(214, 170, 0, .8); border-radius: 2px; }
+.repere-zone.inconnu { background: rgba(255, 120, 90, .3); outline-color: rgba(220, 90, 60, .8); }
+.repere-zone.allume { background: rgba(62, 192, 136, .45); outline: 2px solid var(--accent); }
+.pages-onglets { display: flex; gap: 6px; margin-top: 12px; }
+.tableau .original { color: var(--texte-2); font-size: 11px; }
+.tableau select { width: 100%; }
+.tableau .absent { color: var(--texte-2); }
+.tableau select { background: var(--champ, #0a1711); color: var(--texte); border: 1px solid var(--bordure); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 12px; }

@@ -1,36 +1,283 @@
 {
-  "fichier": "DER Thomas Patrimoine.pdf",
-  "cabinet": "THOMAS PATRIMOINE",
-
-  "passages": [
-    { "id": "civilite",    "champ": "civilite",    "nom": "Civilité",       "type": "choix", "options": ["Monsieur", "Madame"], "exemple": "Monsieur" },
-    { "id": "prenom",      "champ": "prenom",      "nom": "Prénom",         "type": "texte", "exemple": "Client" },
-    { "id": "nom",         "champ": "nom",         "nom": "Nom",            "type": "texte", "exemple": "EXEMPLE" },
-    { "id": "date_remise", "champ": "date_remise", "nom": "Date de remise", "type": "date",  "exemple": "12 novembre 2026" },
-    { "id": "adresse",     "champ": "adresse",     "nom": "Adresse",        "type": "texte", "exemple": "1 rue Exemple, 75000 Paris" }
+  "version": 2,
+  "fichier": "DER Cabinet Exemple Patrimoine.pdf",
+  "cabinet": "CABINET EXEMPLE PATRIMOINE",
+  "pages": 2,
+  "zones": [
+    {
+      "id": "z1",
+      "page": 0,
+      "rect": [
+        100.97,
+        142.95,
+        350.27,
+        154.11
+      ],
+      "origine": [
+        100.97,
+        152.0
+      ],
+      "largeur_dispo": 434.16,
+      "texte": "{civilite} {prenom} {nom}",
+      "libelle": "Remis à :",
+      "original": "..............................",
+      "police": "Arial Regular",
+      "taille": 10.0,
+      "couleur": 1710618
+    },
+    {
+      "id": "z2",
+      "page": 0,
+      "rect": [
+        113.76,
+        160.95,
+        351.98,
+        172.11
+      ],
+      "origine": [
+        113.76,
+        170.0
+      ],
+      "largeur_dispo": 421.37,
+      "texte": "{adresse}",
+      "libelle": "Demeurant :",
+      "original": "..............................",
+      "police": "Arial Regular",
+      "taille": 10.0,
+      "couleur": 1710618
+    },
+    {
+      "id": "z3",
+      "page": 0,
+      "rect": [
+        97.65,
+        178.95,
+        180.75,
+        190.11
+      ],
+      "origine": [
+        97.65,
+        188.0
+      ],
+      "largeur_dispo": 83.1,
+      "texte": "{date_remise}",
+      "libelle": "Remis le",
+      "original": "..............................",
+      "police": "Arial Regular",
+      "taille": 10.0,
+      "couleur": 1710618
+    },
+    {
+      "id": "z4",
+      "page": 0,
+      "rect": [
+        200.74,
+        178.95,
+        339.24,
+        190.11
+      ],
+      "origine": [
+        200.74,
+        188.0
+      ],
+      "largeur_dispo": 334.39,
+      "texte": "{conseiller}",
+      "libelle": "par",
+      "original": "..............................",
+      "police": "Arial Regular",
+      "taille": 10.0,
+      "couleur": 1710618
+    },
+    {
+      "id": "z5",
+      "page": 1,
+      "rect": [
+        83.75,
+        291.38,
+        194.55,
+        302.54
+      ],
+      "origine": [
+        83.75,
+        300.43
+      ],
+      "largeur_dispo": 110.8,
+      "texte": "{lieu}",
+      "libelle": "Fait à",
+      "original": "..............................",
+      "police": "Arial Regular",
+      "taille": 10.0,
+      "couleur": 1710618
+    },
+    {
+      "id": "z6",
+      "page": 1,
+      "rect": [
+        210.64,
+        291.38,
+        293.74,
+        302.54
+      ],
+      "origine": [
+        210.64,
+        300.43
+      ],
+      "largeur_dispo": 319.51,
+      "texte": "{date_remise}",
+      "libelle": ", le",
+      "original": "..............................",
+      "police": "Arial Regular",
+      "taille": 10.0,
+      "couleur": 1710618
+    }
   ],
-
+  "libres": {},
   "objectifs": {
     "present": true,
-    "lignes_tableau": 3
+    "page": 0,
+    "lignes_tableau": 3,
+    "lignes": [
+      [
+        411.8,
+        435.8
+      ],
+      [
+        435.8,
+        459.8
+      ],
+      [
+        459.8,
+        483.8
+      ]
+    ],
+    "colonnes": {
+      "objectif": [
+        62.0,
+        274.0
+      ],
+      "horizon": [
+        282.0,
+        394.0
+      ],
+      "montant": [
+        402.0,
+        535.0
+      ]
+    },
+    "estime": false,
+    "entete": [
+      62.0,
+      397.2288513183594,
+      539.0,
+      407.8308410644531
+    ],
+    "police": "Arial Regular",
+    "taille": 9.5,
+    "couleur": 1710618
   },
-
   "informations_complementaires": {
-    "present": true
+    "present": true,
+    "page": 1,
+    "lignes": [
+      {
+        "rect": [
+          56.0,
+          199.3763885498047,
+          360.69970703125,
+          210.53639221191406
+        ],
+        "origine": [
+          56.0,
+          208.4263916015625
+        ]
+      },
+      {
+        "rect": [
+          56.0,
+          217.3763885498047,
+          360.69970703125,
+          228.53639221191406
+        ],
+        "origine": [
+          56.0,
+          226.4263916015625
+        ]
+      },
+      {
+        "rect": [
+          56.0,
+          235.3763885498047,
+          360.69970703125,
+          246.53639221191406
+        ],
+        "origine": [
+          56.0,
+          244.4263916015625
+        ]
+      }
+    ],
+    "police": "Arial Regular",
+    "taille": 10.0,
+    "couleur": 1710618
   },
-
   "support_remise": {
-    "present": true
+    "present": true,
+    "cases": {
+      "Électronique": {
+        "page": 1,
+        "rect": [
+          166.0,
+          259.4263916015625,
+          175.0,
+          268.4263916015625
+        ]
+      },
+      "Papier": {
+        "page": 1,
+        "rect": [
+          266.0,
+          259.4263916015625,
+          275.0,
+          268.4263916015625
+        ]
+      }
+    }
   },
-
-  "apercu": [
-    { "texte": "Remis à {civilite} {prenom} {nom}" },
-    { "texte": "Demeurant {adresse}" },
-    { "texte": "Remis le {date_remise} par {conseiller}" },
-    { "barres": 3 },
-    { "bloc": "objectifs", "titre": "Vos objectifs" },
-    { "bloc": "informations_complementaires", "titre": "Informations complémentaires :" },
-    { "texte": "Support : {support}", "si": "support_remise" },
-    { "texte": "Fait à {lieu}, le {date_remise}." }
-  ]
+  "passages": [
+    {
+      "id": "civilite",
+      "champ": "civilite",
+      "nom": "Civilité",
+      "type": "choix",
+      "options": [
+        "Monsieur",
+        "Madame"
+      ]
+    },
+    {
+      "id": "prenom",
+      "champ": "prenom",
+      "nom": "Prénom",
+      "type": "texte"
+    },
+    {
+      "id": "nom",
+      "champ": "nom",
+      "nom": "Nom",
+      "type": "texte"
+    },
+    {
+      "id": "date_remise",
+      "champ": "date_remise",
+      "nom": "Date de remise",
+      "type": "date"
+    },
+    {
+      "id": "adresse",
+      "champ": "adresse",
+      "nom": "Adresse",
+      "type": "texte"
+    }
+  ],
+  "pdf": "DER_vierge_exemple.pdf"
 }

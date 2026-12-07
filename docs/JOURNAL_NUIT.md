@@ -7,6 +7,9 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 (Prises seul, en choisissant l'option la plus prudente et la plus simple à défaire.)
 
 1. **Données du CGP** : rangées dans un dossier `donnees/` (ignoré par git). Pour le .exe : `donnees/` à côté du programme. Simple à sauvegarder ou à effacer.
+2. **Comment les pointillés disparaissent** : ils sont *cachés* sous un rectangle de la couleur du fond, puis la valeur est écrite par-dessus. Le texte du modèle n'est jamais retouché. Conséquence : si on copie-colle le texte du PDF, les pointillés réapparaissent derrière la valeur. L'autre méthode (« caviardage » MuPDF) décalait le mot suivant d'une lettre : refusée.
+3. **« Fait à Paris            , le … »** : la virgule du modèle reste à sa place, d'où un blanc après « Paris ». Respecte « seuls les passages changent ». Si vous préférez, on pourra rapprocher le texte (mais cela toucherait au modèle).
+4. **Exemple de DER** : un DER fictif d'un cabinet inventé (« Cabinet Exemple Patrimoine ») est livré avec l'appli et sert tant que vous n'avez pas déposé le vôtre. L'ancien `app/exemple/modele.json` (Thomas Patrimoine, schéma de l'étape 1) a été remplacé par celui du DER fictif (pas de fichier supprimé).
 
 ---
 
@@ -40,3 +43,33 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 3. Les cases se remplissent (Madame Isabelle MOREAU…), avec leurs pastilles vert/orange/rouge.
 4. Cliquez « coller le texte », collez quelques lignes, cliquez « Lire ce texte ».
 5. Déposez une image (.png) : un message clair s'affiche, rien ne plante.
+
+---
+
+## Étape 4 : Mon modèle (repérer les passages à changer dans le PDF)
+
+**Plan**
+- Créer un DER vierge fictif (`outils/creer_der_exemple.py` → `app/exemple/DER_vierge_exemple.pdf`), 2 pages, police Arial, pointillés, tableau d'objectifs, cases à cocher.
+- Lire le PDF déposé : pointillés (`.....`, `____`), cases `[Nom]`, `{nom}`, `JJ/MM/AAAA`, avec le libellé juste devant (« Remis à : », « Demeurant : », « par », « Fait à »…) pour deviner ce que devient chaque passage.
+- Repérer le tableau Objectif · Horizon · Montant, le passage « Informations complémentaires », les cases Électronique / Papier.
+- Écran : aperçu réel des pages avec les passages en jaune, tableau « Ce qui change », liste « Devient » modifiable, ✕ pour retirer, « + Ajouter un passage » (on tape le texte exact du PDF), « Enregistrer le modèle ».
+
+**Fait**
+- `app/der/analyse.py` (lecture du modèle, sans rien modifier), `app/der/champs.py` (catalogue « devient »), `app/der/stockage.py`, `app/api_modele.py`, écran `modele.html` + `modele.js`.
+- Un passage au libellé inconnu (ex. « Téléphone : ..... ») devient une case vide (rouge) sur l'écran Préparer, à remplir à la main.
+- En remplaçant le modèle, l'ancien PDF est gardé (`donnees/modele_precedent.pdf`) : rien n'est supprimé.
+- Vérifié dans Edge : dépôt, ajout d'un passage, enregistrement, l'écran Préparer s'adapte. Aucune erreur.
+- `tests/test_der.py` (sert aussi à l'étape 5) : 28 vérifications, toutes bonnes.
+
+**Choix faits seul**
+- Le libellé décide du champ (« Remis à » → civilité prénom nom ; « par » → conseiller ; « le » → date de remise…). À vérifier par le CGP sur l'écran, c'est fait pour ça.
+- Le tableau d'objectifs est repéré par ses traits ; sans traits, 3 lignes estimées et un avertissement.
+
+**Incertain**
+- Testé sur le DER fictif, sur une variante (crochets, police Times) et sur la maquette. Votre vrai DER peut avoir une mise en page que je n'ai pas prévue (ex. champs de formulaire PDF, texte en image) : à tester avec lui en premier.
+
+**Test à faire demain**
+1. Ouvrez l'appli, menu « Mon modèle » : le DER fictif s'affiche avec 6 passages en jaune.
+2. Changez un « Devient », cliquez « Enregistrer le modèle » : message de confirmation.
+3. Déposez **votre** DER vierge (PDF) : regardez ce qui est repéré, corrigez, enregistrez.
+4. `.venv\Scripts\python tests	est_der.py` : tout en ✅.

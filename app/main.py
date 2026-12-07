@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import donnees
+from .api_modele import donnees_ecran_modele, routeur as routeur_modele
 from .donnees import APP, FichierIllisible
 from .extraction import Contexte, LectureImpossible, extracteur_par_defaut, lire_octets, lire_texte_colle
 
@@ -29,7 +30,7 @@ ECRANS = [
     ("/email", "email.html", "E-mail"),
     ("/reglages", "reglages.html", "Connexion et réglages"),
 ]
-ROUTES: dict[str, callable] = {}
+ROUTES: dict[str, callable] = {"/modele": lambda _chemin: donnees_ecran_modele()}
 
 
 def compte_rendu_vide() -> dict:
@@ -115,4 +116,5 @@ async def api_extraire_texte(request: Request) -> JSONResponse:
     return _extraire(texte, "Texte collé", time.perf_counter() - debut)
 
 
+app.include_router(routeur_modele)
 enregistrer_ecrans()

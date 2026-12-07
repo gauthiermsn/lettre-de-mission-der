@@ -127,7 +127,7 @@
       <div class="papier">
         <div class="cabinet" x-text="modele.cabinet"></div>
         <h3>Document d'entrée en relation</h3>
-        <template x-for="(l, n) in modele.apercu" :key="n">
+        <template x-for="(l, n) in (modele.apercu || [])" :key="n">
           <div x-show="ligneVisible(l)">
             <template x-if="l.texte">
               <p><template x-for="(m, k) in morceaux(l.texte)" :key="k"><span :class="m.champ ? (m.valeur ? 'rempli' : 'rempli vide') : ''" x-text="m.champ ? m.valeur : m.texte"></span></template></p>

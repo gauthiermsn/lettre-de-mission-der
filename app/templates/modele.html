@@ -1,5 +1,8 @@
 {% extends "base.html" %}
+{% block tete %}<script src="/static/js/modele.js"></script>{% endblock %}
 {% block contenu %}
+<script id="donnees" type="application/json">{{ donnees | tojson }}</script>
+<div x-data="monModele" x-cloak>
 <div class="entete">
   <div>
     <p class="surtitre">UNE SEULE FOIS</p>
@@ -10,38 +13,68 @@
 
 <div class="grille-2 egale">
   <section class="panneau">
-    <div class="panneau-tete"><h2>Le DER du cabinet</h2></div>
-    <div class="depot">
+    <div class="panneau-tete"><h2>Le DER du cabinet</h2><span class="info" x-show="source === 'exemple' && !enCours">exemple fictif</span></div>
+    <input type="file" id="fichier-modele" accept=".pdf" hidden @change="choisir($event)">
+    <div class="depot" :class="{ survol: survol }" @dragover.prevent="survol = true" @dragleave.prevent="survol = false" @drop.prevent="deposer($event)">
       <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1H3.5A2.5 2.5 0 0 0 1 3.5v15A2.5 2.5 0 0 0 3.5 21h13a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M12 1v7h7"/></svg>
       <div>
-        <div class="nom">DER Thomas Patrimoine.pdf</div>
-        <div class="detail">6 pages · version du modèle : 07/12/2026</div>
+        <div class="nom" x-text="enCours ? 'Analyse en cours…' : modele.fichier"></div>
+        <div class="detail" x-text="`${modele.pages || 0} page${(modele.pages || 0) > 1 ? 's' : ''} · ${nonEnregistre ? 'pas encore enregistré' : (source === 'exemple' ? 'DER d\'exemple, à remplacer par le vôtre' : 'modèle enregistré')}`"></div>
       </div>
-      <button class="bouton" type="button">Remplacer</button>
+      <button class="bouton" type="button" @click="document.getElementById('fichier-modele').click()">Remplacer</button>
     </div>
-    <div class="papier" style="margin-top:14px">
-      <h3>Document d'entrée en relation</h3>
-      <p>Remis à <span class="repere">Client EXEMPLE</span></p>
-      <div class="barre" style="width:82%"></div>
-      <div class="barre" style="width:75%"></div>
-      <div class="barre" style="width:64%"></div>
-      <p>Fait à <span class="repere">Paris, le 12 novembre 2026</span>.</p>
+    <p class="avertissement" x-show="erreur" x-text="erreur"></p>
+
+    <div class="pages-onglets" x-show="(modele.tailles_pages || []).length > 1">
+      <template x-for="(t, i) in modele.tailles_pages" :key="i">
+        <button type="button" class="onglet" :class="{ actif: page === i }" @click="page = i" x-text="`Page ${i + 1}`"></button>
+      </template>
     </div>
-    <p class="texte-2" style="margin:14px 0 0">En jaune : les passages repérés. Sélectionnez-en un autre dans l'aperçu pour l'ajouter.</p>
+    <div class="apercu-pdf" x-show="(modele.tailles_pages || []).length">
+      <img :src="imagePage" alt="Aperçu de la page du DER">
+      <template x-for="r in reperesPage" :key="r.cle">
+        <div class="repere-zone" :class="{ allume: r.cle === survolee, inconnu: r.inconnu }" :style="r.style" :title="r.titre"></div>
+      </template>
+    </div>
+    <p class="texte-2" style="margin:14px 0 0">En jaune : les passages repérés. Pour en ajouter un autre, utilisez « + Ajouter un passage ».</p>
   </section>
 
   <section class="panneau">
-    <div class="panneau-tete"><h2>Ce qui change d'un client à l'autre</h2><button class="bouton discret" type="button">+ Ajouter un passage</button></div>
+    <div class="panneau-tete"><h2>Ce qui change d'un client à l'autre</h2><button class="bouton discret" type="button" @click="ajout = !ajout">+ Ajouter un passage</button></div>
     <p class="texte-2" style="margin:0">Proposé automatiquement à partir de votre DER : l'application y écrira les informations de chaque client. Vérifiez, puis enregistrez.</p>
+
+    <div class="encart" x-show="ajout">
+      <div class="champ"><label for="texte-ajout">Texte exact du passage, tel qu'il est écrit dans le PDF</label><input id="texte-ajout" x-model="ajoutTexte" placeholder="ex. Client EXEMPLE"></div>
+      <div class="champ" style="margin-top:8px"><label for="devient-ajout">Devient</label>
+        <select id="devient-ajout" x-model="ajoutDevient"><template x-for="d in devient" :key="d[0]"><option :value="d[0]" x-text="d[1]"></option></template><option value="autre">Autre : case à remplir à la main</option></select>
+      </div>
+      <div class="actions" style="margin-top:10px"><button class="bouton principal petit" type="button" @click="ajouter()">Chercher et ajouter</button></div>
+    </div>
+
     <table class="tableau">
-      <thead><tr><th>PASSAGE DU DER</th><th>DEVIENT</th><th>TROUVÉ</th></tr></thead>
+      <thead><tr><th>PASSAGE DU DER</th><th>DEVIENT</th><th>TROUVÉ</th><th></th></tr></thead>
       <tbody>
-        <tr><td>Client EXEMPLE</td><td class="devient">prénom · nom</td><td class="trouve">✓ 3×</td></tr>
-        <tr><td>Remis le 12 novembre 2026 par Thomas HIGADÈRE</td><td class="devient">date · conseiller</td><td class="trouve">✓ 1×</td></tr>
-        <tr><td>Fait à Paris, le 12 novembre 2026.</td><td class="devient">lieu · date</td><td class="trouve">✓ 1×</td></tr>
+        <template x-for="(z, i) in modele.zones" :key="z.id">
+          <tr @mouseenter="survolee = z.id; page = z.page" @mouseleave="survolee = ''">
+            <td><span x-text="z.libelle"></span> <span class="original" x-text="z.original"></span></td>
+            <td class="devient">
+              <select x-model="z.texte" @change="modifie = true">
+                <template x-for="d in optionsPour(z)" :key="d[0]"><option :value="d[0]" x-text="d[1]" :selected="d[0] === z.texte"></option></template>
+              </select>
+            </td>
+            <td class="trouve" x-text="`✓ page ${z.page + 1}`"></td>
+            <td><button class="croix" type="button" title="Ne pas remplir ce passage" @click="retirer(i)">×</button></td>
+          </tr>
+        </template>
+        <tr><td>Tableau « Objectif · Horizon · Montant »</td><td class="devient" x-text="modele.objectifs.present ? `vos objectifs (${modele.objectifs.lignes_tableau} lignes)` : '—'"></td><td :class="modele.objectifs.present ? 'trouve' : 'absent'" x-text="modele.objectifs.present ? `✓ page ${modele.objectifs.page + 1}` : 'absent'"></td><td></td></tr>
+        <tr><td>Informations complémentaires</td><td class="devient" x-text="modele.informations_complementaires.present ? 'texte « À ajouter au DER »' : '—'"></td><td :class="modele.informations_complementaires.present ? 'trouve' : 'absent'" x-text="modele.informations_complementaires.present ? `✓ page ${modele.informations_complementaires.page + 1}` : 'absent'"></td><td></td></tr>
+        <tr><td>Support de remise</td><td class="devient" x-text="modele.support_remise.present ? 'support (réglages)' : '—'"></td><td :class="modele.support_remise.present ? 'trouve' : 'absent'" x-text="modele.support_remise.present ? '✓' : 'absent'"></td><td></td></tr>
       </tbody>
     </table>
-    <button class="bouton principal" type="button">Enregistrer le modèle</button>
+    <p class="avertissement" x-show="modele.objectifs.estime">Tableau des objectifs sans traits : lignes estimées, vérifiez sur le DER créé.</p>
+    <button class="bouton principal" type="button" @click="enregistrer()" :disabled="enCours">Enregistrer le modèle</button>
+    <p class="mention" x-show="message" x-text="message"></p>
   </section>
+</div>
 </div>
 {% endblock %}

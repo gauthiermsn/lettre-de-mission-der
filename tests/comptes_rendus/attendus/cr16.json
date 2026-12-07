@@ -1,0 +1,3 @@
+{"civilite":"Monsieur","prenom":"Marc","nom":"DUPUIS","date_remise":"24 novembre 2026","adresse":null,"email":"mdupuis@exemple.fr","date_rdv":"24 novembre 2026",
+ "objectifs":[{"objectif":"Valoriser un capital","horizon":"Moyen terme","montant":"75 000 €"},
+              {"objectif":"Réduire les impôts","horizon":null,"montant":null}]}

@@ -1,0 +1,3 @@
+{"civilite":"Madame","prenom":"Isabelle","nom":"MOREAU","date_remise":"25 novembre 2026","adresse":"8 place Bellecour, 69002 Lyon","email":"i.moreau@exemple.fr","date_rdv":"25 novembre 2026",
+ "objectifs":[{"objectif":"Épargne de précaution","horizon":"Court terme","montant":"20 000 €"},
+              {"objectif":"Transmission","horizon":null,"montant":null}]}

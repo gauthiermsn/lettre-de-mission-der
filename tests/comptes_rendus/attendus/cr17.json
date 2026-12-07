@@ -1,0 +1,4 @@
+{"civilite":"Madame","prenom":"Hélène","nom":"GARNIER","date_remise":"20 novembre 2026","adresse":"41 quai des Chartrons, 33000 Bordeaux","email":"helene.garnier@exemple.fr","date_rdv":"20 novembre 2026",
+ "objectifs":[{"objectif":"Transmission","horizon":null,"montant":null},
+              {"objectif":"Revenus complémentaires","horizon":"Long terme","montant":"1 500 €/mois"},
+              {"objectif":"Épargne de précaution","horizon":null,"montant":"100 000 €"}]}

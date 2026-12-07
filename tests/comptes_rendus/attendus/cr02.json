@@ -1,0 +1,3 @@
+{"civilite":"Madame","prenom":"Claire","nom":"MARTIN","date_remise":"14 novembre 2026","adresse":"3 av. Jean Jaurès, 69007 Lyon","email":"claire.martin@exemple.fr","date_rdv":"14 novembre 2026",
+ "objectifs":[{"objectif":"Projet immobilier","horizon":"Court terme","montant":"80 000 €"},
+              {"objectif":"Épargne de précaution","horizon":null,"montant":"15 000 €"}]}

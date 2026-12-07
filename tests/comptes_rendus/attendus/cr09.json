@@ -1,0 +1,3 @@
+{"civilite":"Monsieur","prenom":"Laurent","nom":"GIRARD","date_remise":"17 novembre 2026","adresse":null,"email":"laurent.girard@exemple.fr","date_rdv":"16 novembre 2026",
+ "objectifs":[{"objectif":"Préparer la retraite","horizon":"Long terme","montant":"500 €/mois"},
+              {"objectif":"Projet immobilier","horizon":"Moyen terme","montant":"300 000 €"}]}

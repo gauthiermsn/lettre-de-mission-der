@@ -1,0 +1,3 @@
+{"civilite":"Monsieur","prenom":"Jean","nom":"DUPONT","date_remise":"12 novembre 2026","adresse":"14 rue des Lilas, 75011 Paris","email":"j.dupont@exemple.fr","date_rdv":"12 novembre 2026",
+ "objectifs":[{"objectif":"Études des enfants","horizon":"Moyen terme","montant":"40 000 €"},
+              {"objectif":"Préparer la retraite","horizon":"Long terme","montant":"300 €/mois"}]}

@@ -1,0 +1,3 @@
+{"civilite":"Monsieur","prenom":"Stéphane","nom":"FABRE","date_remise":"10 novembre 2026","adresse":"2 chemin des Vignes, 13100 Aix-en-Provence","email":"stephane.fabre@exemple.fr","date_rdv":"10 novembre 2026",
+ "objectifs":[{"objectif":"Préparer la retraite","horizon":"Long terme","montant":null},
+              {"objectif":"Études des enfants","horizon":"Moyen terme","montant":"30 000 €"}]}

@@ -1,0 +1,23 @@
+{
+  "_explication": "Date à laquelle le CGP dépose le compte rendu (en vrai : la date du jour). Sert à comprendre « hier », « avant-hier », « ce matin » et les dates sans année. C'est une entrée de l'extracteur, pas une réponse.",
+  "cr01.txt": "2026-11-12",
+  "cr02.txt": "2026-11-15",
+  "cr03.txt": "2026-11-19",
+  "cr04.txt": "2026-11-20",
+  "cr05.docx": "2026-11-26",
+  "cr06.txt": "2026-11-27",
+  "cr07.txt": "2026-12-03",
+  "cr08.pdf": "2026-11-10",
+  "cr09.txt": "2026-11-18",
+  "cr10.txt": "2026-11-24",
+  "cr11.txt": "2026-12-03",
+  "cr12.pdf": "2026-12-01",
+  "cr13.txt": "2026-12-07",
+  "cr14.txt": "2026-11-11",
+  "cr15.txt": "2026-11-26",
+  "cr16.txt": "2026-11-24",
+  "cr17.docx": "2026-11-21",
+  "cr18.txt": "2026-11-06",
+  "cr19.txt": "2026-12-03",
+  "cr20.txt": "2026-11-28"
+}

@@ -12,7 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import donnees
+from . import donnees, historique
 from .api_der import routeur as routeur_der
 from .api_email import donnees_ecran_email, routeur as routeur_email
 from .api_messagerie import etat as etat_messagerie, routeur as routeur_messagerie
@@ -32,11 +32,15 @@ ECRANS = [
     ("/", "preparer.html", "Préparer un DER"),
     ("/modele", "modele.html", "Mon modèle"),
     ("/email", "email.html", "E-mail"),
+    ("/clients", "clients.html", "Clients"),
+    ("/journal", "journal.html", "Journal"),
     ("/reglages", "reglages.html", "Connexion et réglages"),
 ]
 ROUTES: dict[str, callable] = {
     "/modele": lambda _chemin: donnees_ecran_modele(),
     "/email": lambda _chemin: donnees_ecran_email(),
+    "/clients": lambda _chemin: {"clients": historique.clients()},
+    "/journal": lambda _chemin: {"journal": historique.journal()},
 }
 
 

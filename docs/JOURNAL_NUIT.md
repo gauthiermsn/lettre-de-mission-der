@@ -11,6 +11,7 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 3. **« Fait à Paris            , le … »** : la virgule du modèle reste à sa place, d'où un blanc après « Paris ». Respecte « seuls les passages changent ». Si vous préférez, on pourra rapprocher le texte (mais cela toucherait au modèle).
 4. **Exemple de DER** : un DER fictif d'un cabinet inventé (« Cabinet Exemple Patrimoine ») est livré avec l'appli et sert tant que vous n'avez pas déposé le vôtre. L'ancien `app/exemple/modele.json` (Thomas Patrimoine, schéma de l'étape 1) a été remplacé par celui du DER fictif (pas de fichier supprimé).
 5. **Le mot « Charlie » dans une case** (ex. client prénommé Charlie) : le DER est créé, avec un avertissement à l'écran. Plus prudent serait de bloquer, mais cela empêcherait de servir un vrai client nommé Charlie. À vous de dire.
+6. **Historique (étape 9)** : aucun bouton pour l'effacer (règle « ne rien supprimer »). Les écrans Clients et Journal ne sont pas dessinés dans la maquette : je les ai faits simples, dans le même style.
 
 ---
 
@@ -194,3 +195,32 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 2. « Enregistrer », puis écran Préparer : la même alerte est dans « Contrôles ».
 3. Tapez une date impossible (31/02/2027) et enregistrez : message clair, rien n'est enregistré.
 4. Remettez vos vraies dates.
+
+---
+
+## Étape 9 : historique local (Clients, Journal)
+
+**Plan**
+- Noter chaque action dans `donnees/historique.json` (sur cet ordinateur seulement) : DER créé, brouillon préparé, modèle enregistré, réglages, messagerie, modèles d'e-mail.
+- Écran « Clients » : un client par nom + prénom, avec son dernier DER (lien pour l'ouvrir) et son dernier brouillon.
+- Écran « Journal » : toutes les actions, de la plus récente à la plus ancienne. Recherche sur les deux écrans.
+
+**Fait**
+- `app/historique.py`, `app/templates/clients.html`, `app/templates/journal.html`, `app/static/js/historique.js` ; les deux entrées sont ajoutées au menu (comme dans la maquette).
+- L'historique ne fait jamais échouer une action : s'il ne peut pas écrire, le DER et le brouillon se créent quand même.
+- Historique abîmé : il est gardé de côté (`historique_abime_<date>.json`), jamais effacé, et un nouveau repart.
+- Tests ajoutés à `tests/test_ecrans.py` ; vérifié dans Edge (2 clients, 4 actions, recherche).
+
+**Choix faits seul**
+- La maquette ne dessine pas ces écrans (seulement le menu) : je les ai faits dans le même style, très simples (un tableau + une recherche).
+- Le journal garde les 5 000 dernières actions.
+- Un même client = même nom + prénom (accents et majuscules ignorés).
+
+**Incertain**
+- Deux clients homonymes seraient regroupés. Rare, à revoir si besoin (ajouter l'e-mail dans la clé).
+- Pas de bouton pour effacer l'historique (règle : ne rien supprimer). **Décision à valider** si vous en voulez un.
+
+**Test à faire demain**
+1. Préparez deux DER (ex. `cr05.docx` puis `cr01.txt`) et créez les brouillons.
+2. Menu « Clients » : les deux clients apparaissent, avec le lien vers leur PDF.
+3. Menu « Journal » : les actions sont là ; tapez « brouillon » dans la recherche.

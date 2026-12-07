@@ -14,7 +14,7 @@ import pymupdf
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 
-from . import donnees
+from . import donnees, historique
 from .der import stockage
 from .der.remplir import remplir, verifier_reste_identique
 
@@ -128,6 +128,10 @@ def creer_fichier(corps: dict) -> dict:
         raise CreationImpossible("Le DER n'a pas pu être enregistré sur cet ordinateur.")
     infos.update({"fichier": cible.name, "chemin": str(cible), "dossier": str(cible.parent),
                   "temps_total_ms": round((time.perf_counter() - debut) * 1000)})
+    v = corps.get("valeurs") or {}
+    historique.noter("der", client=" ".join(str(v.get(k) or "") for k in ("civilite", "prenom", "nom")).strip(),
+                     nom=v.get("nom"), prenom=v.get("prenom"), email=(corps.get("email") or {}).get("email"),
+                     fichier=cible.name)
     return infos
 
 

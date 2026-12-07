@@ -9,6 +9,7 @@ import pymupdf
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
+from . import historique
 from .der import stockage
 from .der.analyse import ModeleIllisible, chercher
 from .der.champs import CHAMPS, REGLAGES
@@ -95,6 +96,7 @@ async def enregistrer(request: Request) -> JSONResponse:
         modele = stockage.enregistrer(modele)
     except OSError:
         return _erreur("Le modèle n'a pas pu être enregistré sur cet ordinateur.", 500)
+    historique.noter("modele", detail=f"{modele.get('fichier', '')} · {len(modele.get('zones', []))} passage(s)")
     return JSONResponse(_avec_pages(modele))
 
 

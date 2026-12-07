@@ -7,7 +7,7 @@ import json
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from . import donnees
+from . import donnees, historique
 from .donnees import EXEMPLE
 
 routeur = APIRouter()
@@ -55,4 +55,5 @@ async def enregistrer(request: Request) -> JSONResponse:
         donnees.ecrire("emails.json", propre)
     except OSError:
         return JSONResponse({"erreur": "Les modèles n'ont pas pu être enregistrés."}, status_code=500)
+    historique.noter("emails", detail=", ".join(m["nom"] for m in propre["modeles"]))
     return JSONResponse(propre)

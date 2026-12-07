@@ -14,7 +14,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from . import donnees
+from . import donnees, historique
 from .api_der import CreationImpossible, creer_fichier
 from .courriel import messagerie as mes
 from .courriel.gabarit import message_complet
@@ -67,6 +67,7 @@ async def choisir(request: Request) -> JSONResponse:
     if choix not in MESSAGERIES:
         return _erreur("Messagerie inconnue.")
     _modifier_reglages(messagerie=choix)
+    historique.noter("messagerie", detail=f"Messagerie choisie : {choix}")
     return JSONResponse(etat())
 
 
@@ -92,6 +93,7 @@ async def connecter_gmail(request: Request) -> JSONResponse:
     except Exception:
         return _erreur("Le coffre Windows n'a pas accepté le mot de passe.", 500)
     _modifier_reglages(gmail_adresse=adresse, messagerie="gmail")
+    historique.noter("messagerie", detail="Gmail connecté")
     return JSONResponse(etat())
 
 
@@ -101,6 +103,7 @@ def deconnecter_gmail() -> JSONResponse:
     if r.get("gmail_adresse"):
         mes.oublier_mot_de_passe_gmail(r["gmail_adresse"])
     _modifier_reglages(gmail_adresse="", messagerie="" if r.get("messagerie") == "gmail" else r.get("messagerie", ""))
+    historique.noter("messagerie", detail="Gmail déconnecté")
     return JSONResponse(etat())
 
 
@@ -171,4 +174,9 @@ async def creer_brouillon(request: Request) -> JSONResponse:
 
 
 def _noter_historique(der: dict, resultat: dict) -> None:
-    """Rempli à l'étape 9 (historique local)."""
+    v = der.get("valeurs") or {}
+    noms = {"outlook": "Outlook", "gmail": "Gmail", "autre": "autre messagerie"}
+    historique.noter("brouillon", client=" ".join(str(v.get(k) or "") for k in ("civilite", "prenom", "nom")).strip(),
+                     nom=v.get("nom"), prenom=v.get("prenom"), email=resultat.get("destinataire"),
+                     messagerie=noms.get(resultat.get("messagerie"), ""), fichier=resultat.get("fichier"),
+                     modele=resultat.get("objet"))

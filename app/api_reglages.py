@@ -9,7 +9,7 @@ from datetime import date
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from . import donnees
+from . import donnees, historique
 
 routeur = APIRouter()
 SUPPORTS = ("Électronique", "Papier")
@@ -59,4 +59,5 @@ async def enregistrer(request: Request) -> JSONResponse:
         donnees.ecrire("reglages.json", reglages)
     except OSError:
         return JSONResponse({"erreur": "Les réglages n'ont pas pu être enregistrés."}, status_code=500)
+    historique.noter("reglages", detail="Infos du cabinet")
     return JSONResponse(nouveaux)

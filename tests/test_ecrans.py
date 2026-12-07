@@ -16,7 +16,7 @@ CR = RACINE / "tests" / "comptes_rendus"
 
 def main() -> int:
     b = Bilan()
-    with dossier_donnees_temporaire(), serveur() as c:
+    with dossier_donnees_temporaire() as dossier, serveur() as c:
         # 1. Les écrans s'ouvrent
         from app.main import ECRANS
         for chemin, _, libelle in ECRANS:
@@ -91,6 +91,24 @@ def main() -> int:
         b.verifie(code == 400 and "RC Pro" in r["erreur"], f"Réglages : date impossible refusée (« {r.get('erreur')} »)")
         code, r = c.post_json("/api/reglages", {"lieu": "", "conseiller": "", "rc_pro_fin": "", "orias_fin": ""})
         b.verifie(code == 200, "Réglages : aucune case obligatoire")
+
+        # 8. Historique : Clients et Journal
+        import json as _json
+        histo = _json.loads((dossier / "historique.json").read_text(encoding="utf-8"))["evenements"]
+        types = [e["type"] for e in histo]
+        b.verifie(types.count("der") == 2 and "modele" in types and "reglages" in types,
+                  f"Journal : DER créés, modèle et réglages notés ({len(histo)} actions)")
+        b.verifie(histo[0]["client"] == "Madame Isabelle MOREAU" and histo[0]["fichier"].startswith("DER_MOREAU_"),
+                  "Journal : le DER est noté avec le client et le fichier")
+        code, page = c.get("/clients")
+        b.verifie(code == 200 and "Madame Isabelle MOREAU".encode() in page, "Écran Clients : Madame Isabelle MOREAU apparaît")
+        code, page = c.get("/journal")
+        b.verifie(code == 200 and b"\"type\": \"der\"" in page, "Écran Journal : les actions apparaissent")
+        (dossier / "historique.json").write_text("{ abîmé", encoding="utf-8")
+        code, page = c.get("/clients")
+        code2, _ = c.post_json("/api/der/creer", corps)
+        b.verifie(code == 200 and code2 == 200, "Historique abîmé : les écrans s'ouvrent et le DER se crée quand même")
+        b.verifie(len(list(dossier.glob("historique_abime_*.json"))) == 1, "Historique abîmé : gardé de côté, jamais effacé")
     return b.fin()
 
 

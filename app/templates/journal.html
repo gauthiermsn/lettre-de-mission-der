@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block tete %}<script src="/static/js/historique.js"></script>{% endblock %}
+{% block contenu %}
+<script id="donnees" type="application/json">{{ donnees | tojson }}</script>
+<div x-data="ecranJournal" x-cloak>
+<div class="entete">
+  <div>
+    <p class="surtitre">SUR CET ORDINATEUR</p>
+    <h1 class="titre">Le journal, <em>pas à pas.</em></h1>
+    <p class="chapo">Tout ce que l'application a préparé, du plus récent au plus ancien. Rien n'est jamais envoyé sans vous.</p>
+  </div>
+</div>
+
+<section class="panneau">
+  <div class="panneau-tete"><h2 x-text="`${filtres.length} action${filtres.length > 1 ? 's' : ''}`"></h2>
+    <input class="recherche" type="search" x-model="recherche" placeholder="Rechercher…" aria-label="Rechercher">
+  </div>
+  <p class="texte-2" x-show="!journal.length">Le journal est vide pour l'instant.</p>
+  <table class="tableau" x-show="filtres.length">
+    <thead><tr><th>QUAND</th><th>ACTION</th><th>DÉTAIL</th></tr></thead>
+    <tbody>
+      <template x-for="(e, i) in filtres" :key="i">
+        <tr>
+          <td class="texte-2" x-text="dateLisible(e.quand, true)"></td>
+          <td><span :class="e.type === 'brouillon' || e.type === 'der' ? 'trouve' : ''" x-text="e.libelle"></span></td>
+          <td>
+            <span x-text="detail(e)"></span>
+            <template x-if="e.type === 'der' && e.fichier"><a class="lien" target="_blank" :href="`/api/der/fichier?nom=${encodeURIComponent(e.fichier)}`"> · ouvrir</a></template>
+          </td>
+        </tr>
+      </template>
+    </tbody>
+  </table>
+</section>
+</div>
+{% endblock %}

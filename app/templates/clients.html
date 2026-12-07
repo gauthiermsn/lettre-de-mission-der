@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block tete %}<script src="/static/js/historique.js"></script>{% endblock %}
+{% block contenu %}
+<script id="donnees" type="application/json">{{ donnees | tojson }}</script>
+<div x-data="ecranClients" x-cloak>
+<div class="entete">
+  <div>
+    <p class="surtitre">SUR CET ORDINATEUR</p>
+    <h1 class="titre">Vos clients, <em>leurs DER.</em></h1>
+    <p class="chapo">Chaque client pour qui un DER a été créé ou un brouillon préparé. Rien ne quitte cet ordinateur.</p>
+  </div>
+</div>
+
+<section class="panneau">
+  <div class="panneau-tete"><h2 x-text="`${filtres.length} client${filtres.length > 1 ? 's' : ''}`"></h2>
+    <input class="recherche" type="search" x-model="recherche" placeholder="Rechercher un nom, un e-mail…" aria-label="Rechercher">
+  </div>
+  <p class="texte-2" x-show="!clients.length">Aucun client pour l'instant : préparez un premier DER depuis l'écran « Préparer un DER ».</p>
+  <table class="tableau" x-show="filtres.length">
+    <thead><tr><th>CLIENT</th><th>E-MAIL</th><th>DERNIER DER</th><th>BROUILLON</th></tr></thead>
+    <tbody>
+      <template x-for="f in filtres" :key="f.client + f.email">
+        <tr>
+          <td><strong x-text="f.client || '(sans nom)'"></strong><div class="texte-2" x-show="f.nb_der > 1" x-text="`${f.nb_der} DER créés`"></div></td>
+          <td x-text="f.email || '—'"></td>
+          <td>
+            <template x-if="f.dernier_der">
+              <div><span x-text="dateLisible(f.dernier_der.quand)"></span><br>
+                <a class="lien" target="_blank" :href="`/api/der/fichier?nom=${encodeURIComponent(f.dernier_der.fichier)}`" x-text="f.dernier_der.fichier"></a></div>
+            </template>
+            <span x-show="!f.dernier_der">—</span>
+          </td>
+          <td>
+            <template x-if="f.dernier_brouillon"><div><span class="trouve">✓ préparé</span> <span x-text="dateLisible(f.dernier_brouillon.quand)"></span><div class="texte-2" x-text="f.dernier_brouillon.messagerie"></div></div></template>
+            <span class="absent" x-show="!f.dernier_brouillon">pas encore</span>
+          </td>
+        </tr>
+      </template>
+    </tbody>
+  </table>
+</section>
+</div>
+{% endblock %}

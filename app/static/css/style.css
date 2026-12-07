@@ -346,3 +346,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .boite-mail.choisie { border-color: var(--accent); }
 .badge.discret { background: transparent; border: 1px solid var(--bordure); color: var(--texte-2); }
 .bouton:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Clients et Journal ---------- */
+.recherche { background: var(--champ, #0a1711); color: var(--texte); border: 1px solid var(--bordure); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12.5px; min-width: 240px; }
+.recherche:focus { outline: none; border-color: var(--accent); }
+.lien { color: var(--accent); font-size: 12px; }

@@ -18,15 +18,23 @@
   <div class="colonne">
     <section class="panneau">
       <div class="panneau-tete"><h2>1 · Le compte rendu</h2></div>
-      <div class="depot">
+      <input type="file" id="fichier-cr" accept=".pdf,.docx,.txt" hidden @change="choisirFichier($event)">
+      <div class="depot" :class="{ survol: survol, 'depot-vide': !cr.fichier }"
+           @dragover.prevent="survol = true" @dragleave.prevent="survol = false" @drop.prevent="deposer($event)">
         <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1H3.5A2.5 2.5 0 0 0 1 3.5v15A2.5 2.5 0 0 0 3.5 21h13a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M12 1v7h7"/></svg>
         <div>
-          <div class="nom" x-text="cr.fichier"></div>
-          <div class="detail" x-text="`Lu sur cet ordinateur · ${nbRemplies} champs trouvés sur ${nbCasesTotal}`"></div>
+          <div class="nom" x-text="enCours ? 'Lecture en cours…' : (cr.fichier || 'Déposez le compte rendu ici')"></div>
+          <div class="detail" x-show="cr.fichier && !enCours" x-text="`Lu sur cet ordinateur en ${cr.temps_total_ms} ms · ${nbRemplies} champs trouvés sur ${nbCasesTotal}`"></div>
+          <div class="detail" x-show="!cr.fichier && !enCours">Glissez un fichier, ou cliquez sur « Choisir ».</div>
         </div>
-        <button class="bouton" type="button">Changer</button>
+        <button class="bouton" type="button" @click="document.getElementById('fichier-cr').click()" x-text="cr.fichier ? 'Changer' : 'Choisir'"></button>
       </div>
-      <p class="coller">Fichier .pdf, .docx ou .txt — ou <a href="#">coller le texte</a>.</p>
+      <p class="avertissement" x-show="erreurLecture" x-text="erreurLecture"></p>
+      <p class="coller">Fichier .pdf, .docx ou .txt — ou <a href="#" @click.prevent="collage = !collage">coller le texte</a>.</p>
+      <div x-show="collage" class="champ">
+        <textarea rows="6" x-model="texteColle" placeholder="Collez ici le compte rendu (notes, e-mail, résumé…)"></textarea>
+        <div class="actions"><button class="bouton principal petit" type="button" @click="lireTexteColle()" :disabled="enCours">Lire ce texte</button></div>
+      </div>
     </section>
 
     <section class="panneau">

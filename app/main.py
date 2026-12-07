@@ -1,19 +1,26 @@
-"""Serveur local de l'Agent DER : affiche les 4 écrans."""
+"""Serveur local de l'Agent DER : les écrans et les petites adresses /api utilisées par les écrans."""
+
+from __future__ import annotations
 
 import json
-from pathlib import Path
+import time
+from datetime import date
+from urllib.parse import unquote
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-DOSSIER = Path(__file__).parent
-EXEMPLE = DOSSIER / "exemple"  # données fictives, en attendant les vraies étapes
+from . import donnees
+from .donnees import APP, FichierIllisible
+from .extraction import Contexte, LectureImpossible, extracteur_par_defaut, lire_octets, lire_texte_colle
 
-app = FastAPI(title="Agent DER", docs_url=None, redoc_url=None)
-app.mount("/static", StaticFiles(directory=DOSSIER / "static"), name="static")
-templates = Jinja2Templates(directory=DOSSIER / "templates")
+app = FastAPI(title="Agent DER", docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=APP / "static"), name="static")
+templates = Jinja2Templates(directory=APP / "templates")
+
+EXTRACTEUR = extracteur_par_defaut()  # chargé une seule fois, au démarrage
 
 # (adresse, gabarit, libellé du menu)
 ECRANS = [
@@ -22,35 +29,19 @@ ECRANS = [
     ("/email", "email.html", "E-mail"),
     ("/reglages", "reglages.html", "Connexion et réglages"),
 ]
+ROUTES: dict[str, callable] = {}
 
 
-class FichierIllisible(Exception):
-    """Un fichier JSON est absent ou mal écrit."""
-
-
-def lire_json(nom: str) -> dict:
-    """Relit le fichier à chaque appel : une modification se voit en rechargeant la page."""
-    chemin = EXEMPLE / nom
-    try:
-        return json.loads(chemin.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        raise FichierIllisible(f"Le fichier {nom} est introuvable.")
-    except json.JSONDecodeError as e:
-        raise FichierIllisible(
-            f"Le fichier {nom} est mal écrit (ligne {e.lineno}, colonne {e.colno}) : "
-            "vérifiez les virgules et les guillemets."
-        )
+def compte_rendu_vide() -> dict:
+    return {"fichier": "", "valeurs": {}, "objectifs": [], "email": {}}
 
 
 def donnees_ecran(chemin: str) -> dict:
     if chemin == "/":
-        return {
-            "modele": lire_json("modele.json"),
-            "compte_rendu": lire_json("compte_rendu.json"),
-            "reglages": lire_json("reglages.json"),
-        }
+        return {"modele": donnees.lire("modele.json"), "compte_rendu": compte_rendu_vide(),
+                "reglages": donnees.lire("reglages.json")}
     if chemin == "/reglages":
-        return {"reglages": lire_json("reglages.json")}
+        return {"reglages": donnees.lire("reglages.json")}
     return {}
 
 
@@ -58,7 +49,7 @@ def _route(chemin: str, gabarit: str):
     def page(request: Request) -> HTMLResponse:
         contexte = {"menu": ECRANS, "actif": chemin}
         try:
-            contexte["donnees"] = donnees_ecran(chemin)
+            contexte["donnees"] = ROUTES.get(chemin, donnees_ecran)(chemin)
         except FichierIllisible as e:
             contexte["erreur"] = str(e)
             gabarit_final = "erreur.html"
@@ -69,5 +60,59 @@ def _route(chemin: str, gabarit: str):
     return page
 
 
-for chemin, gabarit, _ in ECRANS:
-    app.add_api_route(chemin, _route(chemin, gabarit), response_class=HTMLResponse)
+def enregistrer_ecrans() -> None:
+    for chemin, gabarit, _ in ECRANS:
+        app.add_api_route(chemin, _route(chemin, gabarit), response_class=HTMLResponse)
+
+
+# ---------- Extraction ----------
+
+def erreur(message: str, code: int = 400) -> JSONResponse:
+    return JSONResponse({"erreur": message}, status_code=code)
+
+
+def _extraire(texte: str, nom: str, t_lecture: float) -> JSONResponse:
+    try:
+        modele = donnees.lire("modele.json")
+        reglages = donnees.lire("reglages.json")
+    except FichierIllisible as e:
+        return erreur(str(e), 500)
+    contexte = Contexte(date_depot=date.today(), conseiller=reglages.get("conseiller", ""),
+                        cabinet=modele.get("cabinet", ""))
+    debut = time.perf_counter()
+    try:
+        resultat = EXTRACTEUR.extraire(texte, modele, contexte).vers_dict()
+    except Exception:  # un texte bizarre ne doit jamais faire planter l'écran
+        return erreur("Le compte rendu a été lu, mais pas analysé. Remplissez les cases à la main.", 422)
+    t_extraction = time.perf_counter() - debut
+    resultat.update({"fichier": nom, "temps_lecture_ms": round(t_lecture * 1000),
+                     "temps_extraction_ms": round(t_extraction * 1000)})
+    return JSONResponse(resultat)
+
+
+@app.post("/api/extraire")
+async def api_extraire(request: Request, nom: str = "compte_rendu") -> JSONResponse:
+    """Le fichier arrive tel quel dans le corps de la requête (pas de formulaire)."""
+    nom = unquote(nom)[:200]
+    debut = time.perf_counter()
+    try:
+        texte = lire_octets(await request.body(), nom)
+    except LectureImpossible as e:
+        return erreur(str(e))
+    return _extraire(texte, nom, time.perf_counter() - debut)
+
+
+@app.post("/api/extraire-texte")
+async def api_extraire_texte(request: Request) -> JSONResponse:
+    debut = time.perf_counter()
+    try:
+        corps = json.loads(await request.body() or b"{}")
+        texte = lire_texte_colle(str(corps.get("texte", "")))
+    except (ValueError, AttributeError):
+        return erreur("Le texte collé n'a pas pu être lu.")
+    except LectureImpossible as e:
+        return erreur(str(e))
+    return _extraire(texte, "Texte collé", time.perf_counter() - debut)
+
+
+enregistrer_ecrans()

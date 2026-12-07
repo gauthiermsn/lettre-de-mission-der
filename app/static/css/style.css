@@ -191,6 +191,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .depot .nom { font-weight: 500; }
 .depot .detail { font-size: 11.5px; color: var(--texte-2); }
 .depot .bouton { margin-left: auto; }
+.depot.survol { border-color: var(--accent); background: var(--accent-fonce); }
+.depot.depot-vide { border-style: dashed; }
+.depot .nom, .depot .detail { overflow-wrap: anywhere; }
 .coller { margin-top: 10px; font-size: 11.5px; color: var(--texte-2); }
 .coller a { color: var(--accent); }
 

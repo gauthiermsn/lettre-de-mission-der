@@ -47,31 +47,79 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("preparer", () => {
     const d = JSON.parse(document.getElementById("donnees").textContent);
     const modele = d.modele;
-    const cr = d.compte_rendu;
-    const valeurs = cr.valeurs || {};
+
+    // Les cases de l'écran, construites à partir du modèle et de ce que l'extraction a trouvé.
+    function etatDepuis(cr) {
+      const valeurs = cr.valeurs || {};
+      return {
+        cr,
+        // Une case par passage du modèle (même si rien n'a été trouvé).
+        champs: (modele.passages || []).map((p) => ({ ...p, ...nouvelleCase(valeurs[p.id]) })),
+        objectifs: (cr.objectifs || []).map((o) => ({
+          objectif: nouvelleCase(o.objectif),
+          horizon: nouvelleCase(o.horizon),
+          montant: nouvelleCase(o.montant),
+        })),
+        email: {
+          email: nouvelleCase(cr.email && cr.email.email),
+          date_rdv: nouvelleCase(cr.email && cr.email.date_rdv),
+        },
+      };
+    }
 
     return {
       modele,
       reglages: d.reglages,
-      cr,
       colonnes: COLONNES_OBJECTIF,
-
-      // Une case par passage du modèle (même si rien n'a été trouvé).
-      champs: (modele.passages || []).map((p) => ({ ...p, ...nouvelleCase(valeurs[p.id]) })),
-
-      objectifs: (cr.objectifs || []).map((o) => ({
-        objectif: nouvelleCase(o.objectif),
-        horizon: nouvelleCase(o.horizon),
-        montant: nouvelleCase(o.montant),
-      })),
-
-      email: {
-        email: nouvelleCase(cr.email && cr.email.email),
-        date_rdv: nouvelleCase(cr.email && cr.email.date_rdv),
-      },
+      ...etatDepuis(d.compte_rendu),
 
       texteLibre: "",
       messageBrouillon: "",
+      survol: false,
+      enCours: false,
+      erreurLecture: "",
+      collage: false,
+      texteColle: "",
+
+      // ---------- Dépôt du compte rendu ----------
+      async envoyer(adresse, corps, entetes) {
+        this.enCours = true;
+        this.erreurLecture = "";
+        const debut = performance.now();
+        try {
+          const rep = await fetch(adresse, { method: "POST", body: corps, headers: entetes });
+          const res = await rep.json();
+          if (!rep.ok || res.erreur) {
+            this.erreurLecture = res.erreur || "Le compte rendu n'a pas pu être lu.";
+            return;
+          }
+          res.temps_total_ms = Math.round(performance.now() - debut);
+          Object.assign(this, etatDepuis(res));
+          this.collage = false;
+          this.messageBrouillon = "";
+        } catch (e) {
+          this.erreurLecture = "L'application ne répond pas. Relancez l'Agent DER, puis réessayez.";
+        } finally {
+          this.enCours = false;
+        }
+      },
+      lireFichier(fichier) {
+        if (!fichier) return;
+        this.envoyer(`/api/extraire?nom=${encodeURIComponent(fichier.name)}`, fichier,
+          { "Content-Type": "application/octet-stream" });
+      },
+      choisirFichier(evt) {
+        this.lireFichier(evt.target.files[0]);
+        evt.target.value = ""; // permet de redéposer le même fichier
+      },
+      deposer(evt) {
+        this.survol = false;
+        this.lireFichier(evt.dataTransfer.files[0]);
+      },
+      lireTexteColle() {
+        this.envoyer("/api/extraire-texte", JSON.stringify({ texte: this.texteColle }),
+          { "Content-Type": "application/json" });
+      },
 
       // ---------- Ce que contient le modèle ----------
       get aObjectifs() { return !!(modele.objectifs && modele.objectifs.present); },
@@ -174,7 +222,8 @@ document.addEventListener("alpine:init", () => {
       // ---------- Brouillon ----------
       get nomFichier() {
         const jour = new Date().toISOString().slice(0, 10);
-        return `DER_${cr.reference || "client"}_${jour}.pdf`;
+        const nom = (this.valeurApercu("nom") || "client").normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "");
+        return `DER_${nom || "client"}_${jour}.pdf`;
       },
       get salutation() {
         const civ = this.valeurApercu("civilite");

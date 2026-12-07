@@ -248,10 +248,35 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 - Pas d'icône personnalisée pour l'instant.
 
 **Incertain**
-- Le résultat de la construction sur GitHub : voir ci-dessous (vérifié après le push).
+- **Construction GitHub : réussie** (exécution 47943729725) : tests, construction, auto-test du .exe, tout est vert. Artifact `Agent-DER-windows` : 89 Mo (zip). Aucune release (vérifié : la liste des releases est vide).
+- Correction faite en route : « Mon modèle » répondait avant d'avoir lu le fichier déposé, ce qui coupait parfois la connexion sous Windows (1 fois sur 6 dans les tests). Corrigé, 10 sur 10 ensuite.
+- Le .exe n'a été essayé qu'en mode `--auto-test` (sans ouvrir de navigateur). Le vrai double-clic reste à faire demain.
 
 **Test à faire demain**
 1. Sur GitHub : onglet « Actions » › « Construire le .exe » › dernière exécution verte › en bas, « Artifacts » › téléchargez `Agent-DER-windows`.
 2. Décompressez le zip dans Documents, double-cliquez sur `Agent DER.exe` (« Exécuter quand même » si Windows prévient).
 3. Le navigateur s'ouvre : déposez `tests\comptes_rendus\cr05.docx`, vérifiez l'aperçu, créez le PDF.
 4. Fermez la fenêtre noire : l'application s'arrête. Le dossier `donnees` est à côté du .exe.
+
+---
+
+## À savoir en arrivant
+
+- Votre serveur lancé le 7 décembre à 20 h 54 (`lancer.py`, port 8765) tourne toujours : je n'y ai pas touché. Il utilise l'ancien code : fermez-le puis relancez `lancer.py` pour voir la nouvelle version.
+- Tous mes serveurs de test ont été arrêtés.
+- Score extracteur à la fin de la nuit : 100 % de champs justes, 0 « sûr » faux, aucun plantage. Dossier `lot_c` non touché.
+
+---
+
+## Résumé de la nuit
+
+1. **Tout est fait (étapes 3 à 10)** et envoyé sur GitHub, un commit par étape. Tous les tests sont verts, ici et sur GitHub.
+2. **Marche** : dépôt du compte rendu → cases remplies → aperçu → PDF du DER en moins d'1 s, rien d'autre ne change dans le modèle (vérifié au pixel près).
+3. **Marche** : Mon modèle (passages repérés tout seuls), onglet E-mail, réglages avec alertes RC Pro / ORIAS, écrans Clients et Journal.
+4. **Marche** : le .exe se construit sur GitHub et démarre (auto-test), téléchargeable dans l'onglet Actions (artifact, pas de release).
+5. **Non testé pour de vrai** : Gmail et Outlook (simulations seulement ; Outlook absent de ce PC). C'est le plus important à tester.
+6. **Limites** : .exe non signé (alerte Windows au 1er lancement) ; pointillés seulement cachés sous la valeur ; Clients/Journal faits sans maquette.
+7. **Décisions à valider** : les 8 points en haut de ce journal (surtout : « Charlie » dans une case = avertissement, .exe non signé, pas de bouton pour effacer l'historique).
+8. **Tests demain, dans l'ordre** : ① Gmail : connecter puis « Créer le brouillon » avec `cr05.docx` → brouillon + PDF dans Gmail, rien d'envoyé.
+9. ② Votre vrai DER vierge dans « Mon modèle », puis un DER rempli : comparez au modèle. ③ Télécharger l'artifact et double-cliquer sur le .exe. ④ Outlook si vous l'avez.
+10. ⑤ Réglages (date ORIAS passée → alerte). ⑥ Clients et Journal. ⑦ `tests	est_messagerie.py` et les autres tests en ligne de commande.

@@ -1,5 +1,9 @@
 {% extends "base.html" %}
+{% block tete %}<script src="/static/js/preparer.js"></script>{% endblock %}
 {% block contenu %}
+<script id="donnees" type="application/json">{{ donnees | tojson }}</script>
+
+<div x-data="preparer" x-cloak>
 <div class="entete">
   <div>
     <p class="surtitre">NOUVEAU CLIENT</p>
@@ -10,15 +14,15 @@
 </div>
 
 <div class="grille-2">
-  <!-- Colonne gauche : les champs -->
+  <!-- Colonne gauche : les cases -->
   <div class="colonne">
     <section class="panneau">
       <div class="panneau-tete"><h2>1 · Le compte rendu</h2></div>
       <div class="depot">
         <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1H3.5A2.5 2.5 0 0 0 1 3.5v15A2.5 2.5 0 0 0 3.5 21h13a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M12 1v7h7"/></svg>
         <div>
-          <div class="nom">CR DUP-01.pdf</div>
-          <div class="detail">Lu sur cet ordinateur · 9 champs trouvés</div>
+          <div class="nom" x-text="cr.fichier"></div>
+          <div class="detail" x-text="`Lu sur cet ordinateur · ${nbRemplies} champs trouvés sur ${nbCasesTotal}`"></div>
         </div>
         <button class="bouton" type="button">Changer</button>
       </div>
@@ -26,38 +30,75 @@
     </section>
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>2 · Dans le DER</h2><span class="info">5 champs · votre modèle</span></div>
+      <div class="panneau-tete"><h2>2 · Dans le DER</h2><span class="info" x-text="`${nbCasesDer} champs · votre modèle`"></span></div>
+
+      <!-- Une case par passage du modèle -->
       <div class="champs">
-        <div class="champ"><label>Civilité <span class="confiance sur">sûr</span></label><input value="Monsieur"></div>
-        <div class="champ"><label>Prénom <span class="confiance sur">sûr</span></label><input value="Jean"></div>
-        <div class="champ"><label>Nom <span class="confiance sur">sûr</span></label><input value="DUPONT"></div>
-        <div class="champ"><label>Date de remise <span class="confiance sur">sûr</span></label><input value="12 novembre 2026"></div>
+        <template x-for="c in champs" :key="c.id">
+          <div class="champ" :class="'etat-' + etat(c)" :title="bulle(c)">
+            <label :for="'champ-' + c.id"><span x-text="c.nom"></span><span class="confiance" :class="etat(c)" x-text="libelle(c)"></span></label>
+            <template x-if="c.type === 'choix'">
+              <select :id="'champ-' + c.id" x-model="c.valeur" @change="c.touchee = true">
+                <option value=""></option>
+                <template x-for="o in c.options" :key="o"><option :value="o" x-text="o" :selected="o === c.valeur"></option></template>
+              </select>
+            </template>
+            <template x-if="c.type !== 'choix'">
+              <input :id="'champ-' + c.id" x-model="c.valeur" @input="c.touchee = true">
+            </template>
+          </div>
+        </template>
       </div>
-      <div class="champ" style="margin-top:12px">
-        <div class="etiquette">Support de remise <span class="confiance verifier">à vérifier</span></div>
-        <div class="bascule">
-          <button type="button" class="choisi">Électronique</button>
-          <button type="button">Papier</button>
-        </div>
-      </div>
+
       <div class="ligne-reglages">
-        <span>Fait à <strong>Paris</strong> · par <strong>Thomas HIGADÈRE</strong></span>
+        <span>Fait à <strong x-text="reglages.lieu"></strong> · par <strong x-text="reglages.conseiller"></strong><template x-if="aSupport"><span> · support <strong x-text="reglages.support_defaut.toLowerCase()"></strong></span></template></span>
         <a href="/reglages">Vos réglages ›</a>
       </div>
+
+      <!-- Objectifs : seulement si le modèle a cette rubrique -->
+      <template x-if="aObjectifs">
+        <div>
+          <hr class="separateur">
+          <p class="sous-titre">Vos objectifs · rubrique présente dans votre modèle</p>
+          <div class="objectifs">
+            <template x-for="(o, i) in objectifs" :key="i">
+              <div class="objectif-ligne">
+                <template x-for="col in colonnes" :key="col.cle">
+                  <div class="champ" :class="'etat-' + etat(o[col.cle])" :title="bulle(o[col.cle])">
+                    <label><span x-text="col.nom"></span><span class="confiance" :class="etat(o[col.cle])" x-text="libelle(o[col.cle])"></span></label>
+                    <input x-model="o[col.cle].valeur" @input="o[col.cle].touchee = true">
+                  </div>
+                </template>
+                <button class="croix" type="button" title="Supprimer cet objectif" @click="supprimerObjectif(i)">×</button>
+              </div>
+            </template>
+          </div>
+          <p class="avertissement" x-show="objectifsEnTrop" x-text="messageObjectifsEnTrop"></p>
+          <button class="bouton discret petit" type="button" @click="ajouterObjectif()">+ Ajouter un objectif</button>
+        </div>
+      </template>
+
+      <!-- Texte libre : utilisé seulement si le modèle prévoit ce passage -->
       <hr class="separateur">
-      <p class="sous-titre">Vos objectifs · rubrique présente dans votre modèle</p>
-      <div class="champs trois">
-        <div class="champ a-verifier"><label>Objectif <span class="confiance verifier">à vérifier</span></label><input value="Études des enfants"></div>
-        <div class="champ a-verifier"><label>Horizon <span class="confiance verifier">à vérifier</span></label><input value="Moyen terme"></div>
-        <div class="champ a-completer"><label>Montant <span class="confiance completer">à compléter</span></label><input value=""></div>
+      <div class="champ" :class="{ 'grise': !aInfosCompl }">
+        <label for="texte-libre"><span>À ajouter au DER</span></label>
+        <textarea id="texte-libre" rows="3" x-model="texteLibre" :disabled="!aInfosCompl"
+          :placeholder="aInfosCompl ? 'Informations complémentaires, si besoin.' : ''"></textarea>
+        <p class="aide" x-show="!aInfosCompl">Votre modèle ne prévoit pas d'informations complémentaires.</p>
       </div>
     </section>
 
     <section class="panneau">
       <div class="panneau-tete"><h2>3 · Pour l’e-mail</h2></div>
       <div class="champs">
-        <div class="champ"><label>E-mail du client <span class="confiance sur">sûr</span></label><input value="j.dupont@exemple.fr"></div>
-        <div class="champ"><label>Date du rendez-vous <span class="confiance sur">sûr</span></label><input value="12 novembre 2026"></div>
+        <div class="champ" :title="bulle(email.email)">
+          <label for="champ-email"><span>E-mail du client</span><span class="confiance" :class="etat(email.email)" x-text="libelle(email.email)"></span></label>
+          <input id="champ-email" x-model="email.email.valeur" @input="email.email.touchee = true">
+        </div>
+        <div class="champ" :title="bulle(email.date_rdv)">
+          <label for="champ-rdv"><span>Date du rendez-vous</span><span class="confiance" :class="etat(email.date_rdv)" x-text="libelle(email.date_rdv)"></span></label>
+          <input id="champ-rdv" x-model="email.date_rdv.valeur" @input="email.date_rdv.touchee = true">
+        </div>
       </div>
     </section>
   </div>
@@ -67,45 +108,65 @@
     <section class="panneau">
       <div class="panneau-tete"><h2>Contrôles</h2><span class="badge">PRÊT À RELIRE</span></div>
       <div class="controles">
-        <span class="ok">Passages du modèle trouvés</span>
-        <span class="ok">Texte réglementaire inchangé</span>
-        <span class="ok">Aucune case vide dans le DER</span>
-        <span class="alerte">RC Pro : fin le 31/12/2026</span>
+        <template x-for="c in controles" :key="c.texte">
+          <span :class="c.ok ? 'ok' : 'alerte'" x-text="c.texte"></span>
+        </template>
       </div>
     </section>
 
     <section class="panneau">
-      <div class="panneau-tete"><h2>Aperçu du DER</h2><span class="info">DER_DUP-01_2026-12-07.pdf</span></div>
+      <div class="panneau-tete"><h2>Aperçu du DER</h2><span class="info" x-text="nomFichier"></span></div>
       <div class="papier">
-        <div class="cabinet">THOMAS PATRIMOINE</div>
+        <div class="cabinet" x-text="modele.cabinet"></div>
         <h3>Document d'entrée en relation</h3>
-        <p>Remis à <span class="rempli">Monsieur Jean DUPONT</span></p>
-        <p>Remis le <span class="rempli">12 novembre 2026</span> par <span class="rempli">Thomas HIGADÈRE</span></p>
-        <div class="barre" style="width:82%"></div>
-        <div class="barre" style="width:75%"></div>
-        <div class="barre" style="width:54%"></div>
-        <p>Support : <span class="rempli">électronique</span></p>
-        <p>Fait à <span class="rempli">Paris</span>, le <span class="rempli">12 novembre 2026</span>.</p>
+        <template x-for="(l, n) in modele.apercu" :key="n">
+          <div x-show="ligneVisible(l)">
+            <template x-if="l.texte">
+              <p><template x-for="(m, k) in morceaux(l.texte)" :key="k"><span :class="m.champ ? (m.valeur ? 'rempli' : 'rempli vide') : ''" x-text="m.champ ? m.valeur : m.texte"></span></template></p>
+            </template>
+            <template x-if="l.barres">
+              <div><template x-for="k in l.barres" :key="k"><div class="barre" :style="`width:${90 - k * 12}%`"></div></template></div>
+            </template>
+            <template x-if="l.bloc === 'objectifs'">
+              <div class="apercu-objectifs">
+                <p class="apercu-titre" x-text="l.titre"></p>
+                <table>
+                  <thead><tr><template x-for="col in colonnes" :key="col.cle"><th x-text="col.nom"></th></template></tr></thead>
+                  <tbody>
+                    <template x-for="(ligne, k) in lignesObjectifsApercu" :key="k">
+                      <tr><template x-for="(v, j) in ligne" :key="j"><td><span :class="v ? 'rempli' : ''" x-text="v"></span></td></template></tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+            <template x-if="l.bloc === 'informations_complementaires'">
+              <p><span x-text="l.titre"></span> <span :class="texteLibreNettoye ? 'rempli' : 'rempli vide'" x-text="texteLibreNettoye"></span></p>
+            </template>
+          </div>
+        </template>
       </div>
       <div class="sous-apercu"><button class="bouton" type="button">Ouvrir le PDF</button> En vert : les seules zones remplies.</div>
     </section>
 
     <section class="panneau">
       <div class="panneau-tete"><h2>Le brouillon</h2></div>
-      <div class="meta-mail"><span>À</span>j.dupont@exemple.fr</div>
+      <div class="meta-mail"><span>À</span><b x-text="email.email.valeur"></b></div>
       <div class="meta-mail"><span>Objet</span>Votre document d'entrée en relation</div>
       <div class="message">
-        <p>Bonjour Monsieur Dupont,</p>
-        <p>Suite à notre rendez-vous du 12 novembre, vous trouverez ci-joint notre document d'entrée en relation.</p>
+        <p x-text="salutation"></p>
+        <p>Suite à notre rendez-vous du <span x-text="email.date_rdv.valeur"></span>, vous trouverez ci-joint notre document d'entrée en relation.</p>
         <p>Bien cordialement,</p>
       </div>
       <div class="piece-jointe">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
-        DER_DUP-01_2026-12-07.pdf · signature ajoutée
+        <span x-text="nomFichier + ' · signature ajoutée'"></span>
       </div>
-      <button class="bouton principal large" type="button">Créer le brouillon</button>
+      <button class="bouton principal large" type="button" @click="creerBrouillon()">Créer le brouillon</button>
+      <p class="mention" x-show="messageBrouillon" x-text="messageBrouillon"></p>
       <p class="mention">Rien n'est envoyé : vous relisez et envoyez vous-même.</p>
     </section>
   </div>
+</div>
 </div>
 {% endblock %}

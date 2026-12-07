@@ -1,0 +1,30 @@
+{
+  "fichier": "CR DUP-01.pdf",
+  "reference": "DUP-01",
+
+  "valeurs": {
+    "civilite":    { "valeur": "Monsieur",         "confiance": "sur", "source": "RDV avec M. Jean Dupont, 45 ans, cadre." },
+    "prenom":      { "valeur": "Jean",             "confiance": "sur", "source": "RDV avec M. Jean Dupont, 45 ans, cadre." },
+    "nom":         { "valeur": "DUPONT",           "confiance": "sur", "source": "RDV avec M. Jean Dupont, 45 ans, cadre." },
+    "date_remise": { "valeur": "12 novembre 2026", "confiance": "sur", "source": "DER remis en fin de rendez-vous le 12/11/2026." },
+    "adresse":     { "valeur": "",                 "confiance": "completer", "source": "" }
+  },
+
+  "objectifs": [
+    {
+      "objectif": { "valeur": "Études des enfants", "confiance": "verifier", "source": "Il pense aux études de ses deux enfants." },
+      "horizon":  { "valeur": "Moyen terme",        "confiance": "verifier", "source": "D'ici 8 à 10 ans." },
+      "montant":  { "valeur": "40 000 €",           "confiance": "sur",      "source": "Il souhaite mettre de côté environ 40 000 €." }
+    },
+    {
+      "objectif": { "valeur": "Préparer la retraite", "confiance": "sur",      "source": "Objectif principal : préparer sa retraite." },
+      "horizon":  { "valeur": "Long terme",           "confiance": "verifier", "source": "Départ prévu vers 64 ans." },
+      "montant":  { "valeur": "300 € par mois",       "confiance": "verifier", "source": "Peut épargner 300 € par mois." }
+    }
+  ],
+
+  "email": {
+    "email":    { "valeur": "j.dupont@exemple.fr", "confiance": "sur", "source": "Mail : j.dupont@exemple.fr" },
+    "date_rdv": { "valeur": "12 novembre 2026",    "confiance": "sur", "source": "Rendez-vous du 12/11/2026 au cabinet." }
+  }
+}

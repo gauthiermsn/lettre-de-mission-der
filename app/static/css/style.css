@@ -119,10 +119,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 12px; }
 .champs.trois { grid-template-columns: 1.6fr 1fr .9fr; }
 .champ label, .champ .etiquette {
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 11.5px; color: var(--texte-2); margin-bottom: 5px; gap: 6px; white-space: nowrap;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--texte-2); margin-bottom: 5px; gap: 2px 6px;
 }
-.champ input, .champ textarea {
+.champ label > span { white-space: nowrap; }
+.champ input, .champ textarea, .champ select {
   width: 100%;
   height: var(--h-champ);
   background: var(--champ);
@@ -133,9 +134,29 @@ button, input, textarea, select { font: inherit; color: inherit; }
   outline: none;
 }
 .champ textarea { height: auto; padding: 9px 10px; resize: vertical; line-height: 1.55; }
-.champ input:focus, .champ textarea:focus { border-color: var(--accent); }
-.champ.a-verifier input { border-color: #5e5427; }
-.champ.a-completer input { border-color: #5a2b28; }
+.champ select { cursor: pointer; }
+.champ select option { background: var(--panneau); }
+.champ input:focus, .champ textarea:focus, .champ select:focus { border-color: var(--accent); }
+.champ.etat-verifier input, .champ.etat-verifier select { border-color: #5e5427; }
+.champ.etat-completer input, .champ.etat-completer select { border-color: #6a302c; }
+.champ.grise { opacity: .55; }
+.champ textarea:disabled { cursor: not-allowed; }
+.aide { font-size: 11.5px; color: var(--texte-2); margin: 6px 0 0; }
+[x-cloak] { display: none !important; }
+
+/* Objectifs : 3 colonnes de même largeur + croix */
+.objectifs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.objectif-ligne {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 26px; gap: 10px; align-items: end;
+}
+.croix {
+  height: var(--h-champ); width: 26px; border: 1px solid var(--bordure); border-radius: 7px;
+  background: transparent; color: var(--texte-2); font-size: 16px; cursor: pointer; line-height: 1;
+}
+.croix:hover { color: var(--rouge); border-color: #6a302c; }
+.avertissement { color: var(--orange); font-size: 12px; margin: 0 0 10px; }
+.avertissement::before { content: "! "; font-weight: 700; }
+.bouton.petit { height: 30px; font-size: 12px; }
 
 /* Points de confiance */
 .confiance { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; }
@@ -149,6 +170,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .bascule button {
   height: var(--h-champ); border: 0; background: var(--champ); cursor: pointer; font-size: 13px;
 }
+.bascule.neutre { border-color: var(--bordure); }
 .bascule button.choisi { background: var(--accent); color: #062014; font-weight: 500; }
 
 .ligne-reglages {
@@ -211,6 +233,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .papier p { margin: 0 0 7px; }
 .papier .barre { height: 7px; background: #dfe6e2; border-radius: 4px; margin: 0 0 9px; }
 .rempli { background: #cfeedd; border-radius: 3px; padding: 1px 4px; }
+.rempli.vide { display: inline-block; min-width: 70px; height: 1.2em; vertical-align: middle; background: transparent; border: 1px dashed #b9c7c0; }
+.apercu-titre { font-weight: 600; margin-top: 10px !important; }
+.apercu-objectifs table { width: 100%; border-collapse: collapse; margin: 0 0 9px; font-size: 11.5px; }
+.apercu-objectifs th { text-align: left; font-weight: 500; color: #5d6b64; border-bottom: 1px solid #dfe6e2; padding: 3px 4px; }
+.apercu-objectifs td { border-bottom: 1px solid #e8eeeb; padding: 4px; height: 24px; }
 .repere { background: #fde7a9; border-radius: 3px; padding: 1px 4px; }
 .sous-apercu { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 11.5px; color: var(--texte-2); }
 
@@ -269,6 +296,20 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .boite-mail li::before { content: "✓"; color: var(--accent); margin-right: 9px; }
 .boite-mail p { font-size: 12px; color: var(--texte-2); margin: 0 0 10px; }
 .note { font-size: 11.5px; color: var(--texte-2); margin: 14px 0 0; }
+
+/* ---------- Fenêtres étroites : on passe à la ligne, on ne coupe rien ---------- */
+@media (max-width: 1200px) {
+  .grille-2, .grille-2.egale { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .menu { width: 160px; padding-left: 10px; padding-right: 10px; }
+  .contenu { padding: 24px 18px; }
+  .entete { flex-direction: column; align-items: flex-start; }
+  .champs, .controles { grid-template-columns: 1fr; }
+  .objectif-ligne { grid-template-columns: 1fr; border-bottom: 1px solid var(--bordure-douce); padding-bottom: 10px; }
+  .croix { width: 100%; }
+  .pied { flex-direction: column; gap: 6px; }
+}
 
 /* ---------- Pied de page ---------- */
 .pied {

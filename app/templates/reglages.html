@@ -40,11 +40,20 @@
 
   <section class="panneau">
     <div class="panneau-tete"><h2>Le cabinet</h2></div>
+    {% set r = donnees.reglages %}
     <div class="champs">
-      <div class="champ"><label>Lieu</label><input value="Paris"></div>
-      <div class="champ"><label>Conseiller</label><input value="Thomas HIGADÈRE"></div>
-      <div class="champ"><label>RC Pro valable jusqu'au</label><input value="31/12/2026"></div>
-      <div class="champ"><label>ORIAS valable jusqu'au</label><input value="28/02/2027"></div>
+      <div class="champ"><label for="lieu">Lieu</label><input id="lieu" value="{{ r.lieu }}"></div>
+      <div class="champ"><label for="conseiller">Conseiller</label><input id="conseiller" value="{{ r.conseiller }}"></div>
+      <div class="champ"><label for="rc">RC Pro valable jusqu'au</label><input id="rc" value="{{ r.rc_pro_fin }}"></div>
+      <div class="champ"><label for="orias">ORIAS valable jusqu'au</label><input id="orias" value="{{ r.orias_fin }}"></div>
+    </div>
+    <div class="champ" style="margin-top:12px" x-data="{ support: {{ (r.support_defaut or 'Électronique') | tojson | forceescape }} }">
+      <div class="etiquette"><span>Support de remise par défaut</span></div>
+      <div class="bascule neutre">
+        <button type="button" :class="{ choisi: support === 'Électronique' }" @click="support = 'Électronique'">Électronique</button>
+        <button type="button" :class="{ choisi: support === 'Papier' }" @click="support = 'Papier'">Papier</button>
+      </div>
+      <p class="aide">Utilisé seulement si votre modèle contient un passage sur le support.</p>
     </div>
   </section>
 </div>

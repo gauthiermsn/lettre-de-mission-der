@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agent DER · Charlie Club</title>
   <link rel="stylesheet" href="/static/css/style.css">
+  {% block tete %}{% endblock %}
+  <script defer src="/static/js/alpine.min.js"></script>
 </head>
 <body>
 <div class="appli">
@@ -23,7 +25,7 @@
     {% block contenu %}{% endblock %}
     <footer class="pied">
       <span>Charlie Club · Des pistes à adapter à votre cabinet, et non un avis juridique.</span>
-      <span>L'application prépare. Vous décidez.</span>
+      <span>L'IA prépare. Vous décidez.</span>
     </footer>
   </main>
 </div>

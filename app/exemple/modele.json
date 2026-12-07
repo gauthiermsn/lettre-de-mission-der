@@ -1,0 +1,36 @@
+{
+  "fichier": "DER Thomas Patrimoine.pdf",
+  "cabinet": "THOMAS PATRIMOINE",
+
+  "passages": [
+    { "id": "civilite",    "nom": "Civilité",       "type": "choix", "options": ["Monsieur", "Madame"], "exemple": "Monsieur" },
+    { "id": "prenom",      "nom": "Prénom",         "type": "texte", "exemple": "Client" },
+    { "id": "nom",         "nom": "Nom",            "type": "texte", "exemple": "EXEMPLE" },
+    { "id": "date_remise", "nom": "Date de remise", "type": "date",  "exemple": "12 novembre 2026" },
+    { "id": "adresse",     "nom": "Adresse",        "type": "texte", "exemple": "1 rue Exemple, 75000 Paris" }
+  ],
+
+  "objectifs": {
+    "present": true,
+    "lignes_tableau": 3
+  },
+
+  "informations_complementaires": {
+    "present": true
+  },
+
+  "support_remise": {
+    "present": true
+  },
+
+  "apercu": [
+    { "texte": "Remis à {civilite} {prenom} {nom}" },
+    { "texte": "Demeurant {adresse}" },
+    { "texte": "Remis le {date_remise} par {conseiller}" },
+    { "barres": 3 },
+    { "bloc": "objectifs", "titre": "Vos objectifs" },
+    { "bloc": "informations_complementaires", "titre": "Informations complémentaires :" },
+    { "texte": "Support : {support}", "si": "support_remise" },
+    { "texte": "Fait à {lieu}, le {date_remise}." }
+  ]
+}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block tete %}<script src="/static/js/reglages.js"></script>{% endblock %}
+{% block tete %}<script src="/static/js/controles.js"></script><script src="/static/js/reglages.js"></script>{% endblock %}
 {% block contenu %}
 <script id="donnees" type="application/json">{{ donnees | tojson }}</script>
 <div class="entete">
@@ -62,21 +62,26 @@
 
   <section class="panneau">
     <div class="panneau-tete"><h2>Le cabinet</h2></div>
-    {% set r = donnees.reglages %}
     <div class="champs">
-      <div class="champ"><label for="lieu">Lieu</label><input id="lieu" value="{{ r.lieu }}"></div>
-      <div class="champ"><label for="conseiller">Conseiller</label><input id="conseiller" value="{{ r.conseiller }}"></div>
-      <div class="champ"><label for="rc">RC Pro valable jusqu'au</label><input id="rc" value="{{ r.rc_pro_fin }}"></div>
-      <div class="champ"><label for="orias">ORIAS valable jusqu'au</label><input id="orias" value="{{ r.orias_fin }}"></div>
+      <div class="champ"><label for="lieu">Lieu (« Fait à »)</label><input id="lieu" x-model="cab.lieu"></div>
+      <div class="champ"><label for="conseiller">Conseiller</label><input id="conseiller" x-model="cab.conseiller"></div>
+      <div class="champ" :class="{ 'etat-completer': !dateValide(cab.rc_pro_fin) }"><label for="rc">RC Pro valable jusqu'au</label><input id="rc" x-model="cab.rc_pro_fin" placeholder="JJ/MM/AAAA"></div>
+      <div class="champ" :class="{ 'etat-completer': !dateValide(cab.orias_fin) }"><label for="orias">ORIAS valable jusqu'au</label><input id="orias" x-model="cab.orias_fin" placeholder="JJ/MM/AAAA"></div>
     </div>
-    <div class="champ" style="margin-top:12px" x-data="{ support: {{ (r.support_defaut or 'Électronique') | tojson | forceescape }} }">
+    <div class="champ" style="margin-top:12px">
       <div class="etiquette"><span>Support de remise par défaut</span></div>
       <div class="bascule neutre">
-        <button type="button" :class="{ choisi: support === 'Électronique' }" @click="support = 'Électronique'">Électronique</button>
-        <button type="button" :class="{ choisi: support === 'Papier' }" @click="support = 'Papier'">Papier</button>
+        <button type="button" :class="{ choisi: cab.support_defaut === 'Électronique' }" @click="cab.support_defaut = 'Électronique'">Électronique</button>
+        <button type="button" :class="{ choisi: cab.support_defaut === 'Papier' }" @click="cab.support_defaut = 'Papier'">Papier</button>
       </div>
       <p class="aide">Utilisé seulement si votre modèle contient un passage sur le support.</p>
     </div>
+    <div class="controles" style="margin-top:12px">
+      <template x-for="c in alertes" :key="c.texte"><span :class="c.ok ? 'ok' : 'alerte'" x-text="c.texte"></span></template>
+    </div>
+    <div class="actions" style="margin-top:14px"><button class="bouton principal" type="button" @click="enregistrerCabinet()">Enregistrer</button></div>
+    <p class="mention" x-show="messageCabinet" x-text="messageCabinet"></p>
+    <p class="avertissement" x-show="erreurCabinet" x-text="erreurCabinet"></p>
   </section>
 </div>
 {% endblock %}

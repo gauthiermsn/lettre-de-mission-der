@@ -5,6 +5,29 @@ document.addEventListener("alpine:init", () => {
     const d = JSON.parse(document.getElementById("donnees").textContent);
     return {
       m: d.messagerie,
+      cab: {
+        lieu: d.reglages.lieu || "", conseiller: d.reglages.conseiller || "",
+        rc_pro_fin: d.reglages.rc_pro_fin || "", orias_fin: d.reglages.orias_fin || "",
+        support_defaut: d.reglages.support_defaut || "Électronique",
+      },
+      messageCabinet: "",
+      erreurCabinet: "",
+
+      dateValide(t) { return joursAvant(t) !== null; },
+      get alertes() { return controlesCabinet(this.cab); },
+      async enregistrerCabinet() {
+        this.messageCabinet = "";
+        this.erreurCabinet = "";
+        try {
+          const rep = await fetch("/api/reglages", { method: "POST", body: JSON.stringify(this.cab), headers: { "Content-Type": "application/json" } });
+          const res = await rep.json();
+          if (!rep.ok || res.erreur) { this.erreurCabinet = res.erreur || "Enregistrement impossible."; return; }
+          this.cab = { ...this.cab, ...res };
+          this.messageCabinet = "Réglages enregistrés.";
+        } catch (e) {
+          this.erreurCabinet = "L'application ne répond pas. Relancez l'Agent DER, puis réessayez.";
+        }
+      },
       adresse: d.messagerie.gmail_adresse || "",
       motDePasse: "",
       enCours: false,

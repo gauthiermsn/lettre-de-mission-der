@@ -29,14 +29,13 @@ function nettoyerTexteLibre(texte) {
   return t;
 }
 
-// "31/12/2026" -> nombre de jours restants (null si illisible).
-function joursAvant(dateFr) {
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((dateFr || "").trim());
-  if (!m) return null;
-  const fin = new Date(+m[3], +m[2] - 1, +m[1]);
-  const aujourdhui = new Date();
-  aujourdhui.setHours(0, 0, 0, 0);
-  return Math.round((fin - aujourdhui) / 86400000);
+// "12 novembre 2026", "1er décembre 2026" ou "12/11/2026" : date lisible ?
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function dateLisible(t) {
+  const s = String(t || "").trim().toLowerCase();
+  const m = /^(\d{1,2})(?:er)? ([a-zéû]+) (\d{4})$/.exec(s);
+  if (m) return MOIS.includes(m[2]) && +m[1] >= 1 && +m[1] <= 31;
+  return /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(s);
 }
 
 function pluriel(n, mot) {
@@ -258,13 +257,14 @@ document.addEventListener("alpine:init", () => {
             ? { ok: true, texte: "Aucune case vide dans le DER" }
             : { ok: false, texte: `${pluriel(this.nbVidesDer, "case")} ${this.nbVidesDer > 1 ? "vides" : "vide"} dans le DER` },
         ];
-        for (const [nom, date] of [["RC Pro", this.reglages.rc_pro_fin], ["ORIAS", this.reglages.orias_fin]]) {
-          const j = joursAvant(date);
-          if (j === null) liste.push({ ok: false, texte: `${nom} : date à renseigner` });
-          else if (j < 0) liste.push({ ok: false, texte: `${nom} : expiré le ${date}` });
-          else if (j <= 60) liste.push({ ok: false, texte: `${nom} : fin le ${date}` });
-          else liste.push({ ok: true, texte: `${nom} à jour` });
+        liste.push(...controlesCabinet(this.reglages));
+        const mail = String(this.email.email.valeur || "").trim();
+        if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) liste.push({ ok: false, texte: "E-mail du client mal écrit" });
+        const remise = this.champs.find((c) => c.id === "date_remise");
+        if (remise && String(remise.valeur).trim() && !dateLisible(remise.valeur)) {
+          liste.push({ ok: false, texte: "Date de remise à vérifier (ex. 12 novembre 2026)" });
         }
+        if (!this.messagerie.messagerie) liste.push({ ok: false, texte: "Messagerie à choisir dans les réglages" });
         if (this.objectifsEnTrop) liste.push({ ok: false, texte: "Trop d'objectifs pour le tableau du modèle" });
         if (a && a.polices_exactes === false) liste.push({ ok: false, texte: "Police du modèle remplacée" });
         ((a && a.avertissements) || []).forEach((t) => {

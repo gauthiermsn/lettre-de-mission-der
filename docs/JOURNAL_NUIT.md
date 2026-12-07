@@ -167,3 +167,30 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 3. Si Outlook est installé : « Utiliser Outlook », recommencez : le brouillon s'ouvre dans Outlook avec votre signature.
 4. « Autre messagerie » : votre messagerie s'ouvre et l'explorateur montre le PDF.
 5. `.venv\Scripts\python tests\test_messagerie.py` : tout en ✅.
+
+---
+
+## Étape 8 : réglages et contrôles
+
+**Plan**
+- Rendre modifiables les infos du cabinet : lieu, conseiller, fin de RC Pro, fin d'ORIAS, support de remise par défaut. Bouton « Enregistrer ».
+- Contrôles RC Pro / ORIAS : vert si à jour, orange 60 jours avant l'échéance, alerte si expiré ou date illisible.
+- Contrôles en plus sur l'écran Préparer : e-mail du client mal écrit, date de remise illisible, lieu ou conseiller vide, messagerie pas choisie.
+
+**Fait**
+- `app/api_reglages.py`, `app/static/js/controles.js` (règles communes aux deux écrans), écran réglages branché.
+- Dates acceptées : `31/12/2026` (ou `2026-12-31`, remise au bon format). Date impossible (31/02) refusée avec un message clair. Aucune case obligatoire.
+- Tests ajoutés à `tests/test_ecrans.py` (32 ✅ au total) ; vérifié dans Edge.
+
+**Choix faits seul**
+- Alerte 60 jours avant l'échéance (modifiable : `ALERTE_JOURS` dans `controles.js`).
+- Les contrôles avertissent mais ne bloquent jamais la création du DER ni du brouillon (règle « aucune case obligatoire »).
+
+**Incertain**
+- Rien de particulier.
+
+**Test à faire demain**
+1. « Connexion et réglages » : mettez une date ORIAS passée (ex. 01/01/2020) : l'alerte « expiré » apparaît tout de suite.
+2. « Enregistrer », puis écran Préparer : la même alerte est dans « Contrôles ».
+3. Tapez une date impossible (31/02/2027) et enregistrez : message clair, rien n'est enregistré.
+4. Remettez vos vraies dates.

@@ -80,6 +80,17 @@ def main() -> int:
         b.verifie(code == 400 and "PDF" in res.get("erreur", ""), "Mon modèle : faux PDF refusé avec un message clair")
         code, res = c.post_octets("/api/modele/analyser?nom=image.png", b"x")
         b.verifie(code == 400, "Mon modèle : fichier qui n'est pas un PDF refusé")
+
+        # 7. Réglages du cabinet
+        code, r = c.post_json("/api/reglages", {"lieu": "  Lyon ", "conseiller": "Claire Exemple", "rc_pro_fin": "2027-06-30",
+                                                "orias_fin": "28/02/2027", "support_defaut": "Papier"})
+        b.verifie(code == 200 and r["lieu"] == "Lyon" and r["rc_pro_fin"] == "30/06/2027", "Réglages : enregistrés (date remise au format JJ/MM/AAAA)")
+        code, page = c.get("/")
+        b.verifie(b"Claire Exemple" in page and b"Papier" in page, "Réglages : repris par l'écran Préparer")
+        code, r = c.post_json("/api/reglages", {"rc_pro_fin": "31/02/2027"})
+        b.verifie(code == 400 and "RC Pro" in r["erreur"], f"Réglages : date impossible refusée (« {r.get('erreur')} »)")
+        code, r = c.post_json("/api/reglages", {"lieu": "", "conseiller": "", "rc_pro_fin": "", "orias_fin": ""})
+        b.verifie(code == 200, "Réglages : aucune case obligatoire")
     return b.fin()
 
 

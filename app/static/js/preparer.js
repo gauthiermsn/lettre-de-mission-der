@@ -77,6 +77,73 @@ document.addEventListener("alpine:init", () => {
       messageBrouillon: "",
       survol: false,
       enCours: false,
+      apercuPages: [],
+      apercuInfos: null,
+      apercuEnCours: false,
+      erreurApercu: "",
+      messagePdf: "",
+      dernierPdf: null,
+      _minuteur: null,
+
+      init() {
+        // L'aperçu se met à jour tout seul, un instant après chaque modification.
+        this.$watch(() => JSON.stringify(this.donneesDer()), () => this.planifierApercu());
+        this.planifierApercu(0);
+      },
+
+      // ---------- Le vrai DER (PDF) ----------
+      donneesDer() {
+        const valeurs = {};
+        this.champs.forEach((c) => { valeurs[c.id] = String(c.valeur || "").trim(); });
+        return {
+          valeurs,
+          objectifs: this.aObjectifs ? this.objectifs.map((o) => ({
+            objectif: o.objectif.valeur, horizon: o.horizon.valeur, montant: o.montant.valeur,
+          })) : [],
+          informations: this.aInfosCompl ? this.texteLibreNettoye : "",
+          email: { email: this.email.email.valeur, date_rdv: this.email.date_rdv.valeur },
+          support: this.aSupport ? (this.reglages.support_defaut || "") : "",
+        };
+      },
+      planifierApercu(delai = 500) {
+        if (!this.modele.pdf) return;
+        clearTimeout(this._minuteur);
+        this._minuteur = setTimeout(() => this.rafraichirApercu(), delai);
+      },
+      async rafraichirApercu() {
+        this.apercuEnCours = true;
+        try {
+          const rep = await fetch("/api/der/apercu", { method: "POST", body: JSON.stringify(this.donneesDer()), headers: { "Content-Type": "application/json" } });
+          const res = await rep.json();
+          if (!rep.ok || res.erreur) { this.erreurApercu = res.erreur || "Aperçu indisponible."; return; }
+          this.erreurApercu = "";
+          this.apercuPages = res.pages;
+          this.apercuInfos = res;
+        } catch (e) {
+          this.erreurApercu = "Aperçu indisponible : l'application ne répond pas.";
+        } finally {
+          this.apercuEnCours = false;
+        }
+      },
+      async creerPdf() {
+        const rep = await fetch("/api/der/creer", { method: "POST", body: JSON.stringify(this.donneesDer()), headers: { "Content-Type": "application/json" } });
+        const res = await rep.json();
+        if (!rep.ok || res.erreur) throw new Error(res.erreur || "Le DER n'a pas pu être créé.");
+        this.dernierPdf = res;
+        this.apercuInfos = { ...(this.apercuInfos || {}), ...res, pages: undefined };
+        return res;
+      },
+      async ouvrirPdf() {
+        const fenetre = window.open("", "_blank"); // ouverte tout de suite, sinon le navigateur la bloque
+        try {
+          const res = await this.creerPdf();
+          this.messagePdf = `DER créé : ${res.fichier} (dossier « DER créés »).`;
+          if (fenetre) fenetre.location = `/api/der/fichier?nom=${encodeURIComponent(res.fichier)}`;
+        } catch (e) {
+          if (fenetre) fenetre.close();
+          this.messagePdf = e.message;
+        }
+      },
       erreurLecture: "",
       collage: false,
       texteColle: "",
@@ -97,6 +164,8 @@ document.addEventListener("alpine:init", () => {
           Object.assign(this, etatDepuis(res));
           this.collage = false;
           this.messageBrouillon = "";
+          this.dernierPdf = null;
+          this.messagePdf = "";
         } catch (e) {
           this.erreurLecture = "L'application ne répond pas. Relancez l'Agent DER, puis réessayez.";
         } finally {
@@ -169,9 +238,16 @@ document.addEventListener("alpine:init", () => {
 
       // ---------- Contrôles ----------
       get controles() {
+        const a = this.apercuInfos;
         const liste = [
-          { ok: true, texte: "Passages du modèle trouvés" },
-          { ok: true, texte: "Texte réglementaire inchangé" },
+          !this.modele.pdf
+            ? { ok: false, texte: "Aucun DER vierge : voir « Mon modèle »" }
+            : (this.modele.zones || []).length
+              ? { ok: true, texte: "Passages du modèle trouvés" }
+              : { ok: false, texte: "Aucun passage repéré dans le modèle" },
+          !a ? { ok: true, texte: "Texte réglementaire : vérification…" }
+            : a.reste_identique ? { ok: true, texte: "Texte réglementaire inchangé" }
+              : { ok: false, texte: `Texte du modèle modifié (page ${a.pages_differentes.join(", ")})` },
           this.nbVidesDer === 0
             ? { ok: true, texte: "Aucune case vide dans le DER" }
             : { ok: false, texte: `${pluriel(this.nbVidesDer, "case")} ${this.nbVidesDer > 1 ? "vides" : "vide"} dans le DER` },
@@ -184,6 +260,10 @@ document.addEventListener("alpine:init", () => {
           else liste.push({ ok: true, texte: `${nom} à jour` });
         }
         if (this.objectifsEnTrop) liste.push({ ok: false, texte: "Trop d'objectifs pour le tableau du modèle" });
+        if (a && a.polices_exactes === false) liste.push({ ok: false, texte: "Police du modèle remplacée" });
+        ((a && a.avertissements) || []).forEach((t) => {
+          if (!/n'a que \d+ lignes/.test(t)) liste.push({ ok: false, texte: t });
+        });
         return liste;
       },
 
@@ -221,9 +301,11 @@ document.addEventListener("alpine:init", () => {
 
       // ---------- Brouillon ----------
       get nomFichier() {
-        const jour = new Date().toISOString().slice(0, 10);
+        const n = new Date();
+        const jour = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+        if (this.dernierPdf) return this.dernierPdf.fichier;
         const nom = (this.valeurApercu("nom") || "client").normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "");
-        return `DER_${nom || "client"}_${jour}.pdf`;
+        return `DER_${(nom || "client").toUpperCase()}_${jour}.pdf`;
       },
       get salutation() {
         const civ = this.valeurApercu("civilite");

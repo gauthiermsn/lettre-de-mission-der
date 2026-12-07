@@ -124,7 +124,11 @@
 
     <section class="panneau">
       <div class="panneau-tete"><h2>Aperçu du DER</h2><span class="info" x-text="nomFichier"></span></div>
-      <div class="papier">
+      <div class="apercu-reel" x-show="apercuPages.length" :class="{ 'en-cours': apercuEnCours }">
+        <template x-for="(src, n) in apercuPages" :key="n"><img :src="src" :alt="`Page ${n + 1} du DER`"></template>
+      </div>
+      <p class="avertissement" x-show="erreurApercu" x-text="erreurApercu"></p>
+      <div class="papier" x-show="!apercuPages.length && !modele.pdf">
         <div class="cabinet" x-text="modele.cabinet"></div>
         <h3>Document d'entrée en relation</h3>
         <template x-for="(l, n) in (modele.apercu || [])" :key="n">
@@ -154,7 +158,8 @@
           </div>
         </template>
       </div>
-      <div class="sous-apercu"><button class="bouton" type="button">Ouvrir le PDF</button> En vert : les seules zones remplies.</div>
+      <div class="sous-apercu"><button class="bouton" type="button" @click="ouvrirPdf()" :disabled="!modele.pdf">Ouvrir le PDF</button> <span x-text="apercuPages.length ? 'Aperçu exact du DER qui sera créé.' : 'Aperçu simplifié.'"></span></div>
+      <p class="mention" x-show="messagePdf" x-text="messagePdf"></p>
     </section>
 
     <section class="panneau">

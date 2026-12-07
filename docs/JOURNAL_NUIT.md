@@ -10,6 +10,7 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 2. **Comment les pointillés disparaissent** : ils sont *cachés* sous un rectangle de la couleur du fond, puis la valeur est écrite par-dessus. Le texte du modèle n'est jamais retouché. Conséquence : si on copie-colle le texte du PDF, les pointillés réapparaissent derrière la valeur. L'autre méthode (« caviardage » MuPDF) décalait le mot suivant d'une lettre : refusée.
 3. **« Fait à Paris            , le … »** : la virgule du modèle reste à sa place, d'où un blanc après « Paris ». Respecte « seuls les passages changent ». Si vous préférez, on pourra rapprocher le texte (mais cela toucherait au modèle).
 4. **Exemple de DER** : un DER fictif d'un cabinet inventé (« Cabinet Exemple Patrimoine ») est livré avec l'appli et sert tant que vous n'avez pas déposé le vôtre. L'ancien `app/exemple/modele.json` (Thomas Patrimoine, schéma de l'étape 1) a été remplacé par celui du DER fictif (pas de fichier supprimé).
+5. **Le mot « Charlie » dans une case** (ex. client prénommé Charlie) : le DER est créé, avec un avertissement à l'écran. Plus prudent serait de bloquer, mais cela empêcherait de servir un vrai client nommé Charlie. À vous de dire.
 
 ---
 
@@ -73,3 +74,35 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 2. Changez un « Devient », cliquez « Enregistrer le modèle » : message de confirmation.
 3. Déposez **votre** DER vierge (PDF) : regardez ce qui est repéré, corrigez, enregistrez.
 4. `.venv\Scripts\python tests	est_der.py` : tout en ✅.
+
+---
+
+## Étape 5 : remplissage du PDF
+
+**Plan**
+- Remplir le DER du cabinet à partir des cases de l'écran : chaque passage reçoit sa valeur, même police, même taille, même couleur ; tableau des objectifs, informations complémentaires, croix dans la case du support.
+- Aperçu exact (images du vrai PDF) à droite, mis à jour un instant après chaque modification.
+- « Ouvrir le PDF » crée le fichier dans `donnees/DER créés/` et l'ouvre. Jamais d'écrasement : un 2e DER le même jour devient `…_2.pdf`.
+- Contrôle « Texte réglementaire inchangé » calculé pour de vrai : on compare l'image des pages au modèle, en dehors des passages remplis.
+
+**Fait**
+- `app/der/remplir.py`, `app/der/polices.py`, `app/api_der.py` ; écran Préparer branché (aperçu, contrôles, « Ouvrir le PDF »).
+- Police : celle du PDF si elle y est complète ; sinon la même police installée sur l'ordinateur (Arial, Calibri, Times…) ; sinon Helvetica, et le contrôle « Police du modèle remplacée » s'affiche.
+- Texte trop long : écrit un peu plus petit (signalé si la réduction dépasse 10 %), ou signalé s'il dépasse.
+- Du dépôt d'un .docx au PDF prêt : 0,98 s (test automatique, limite 3 s).
+- Tests : `tests/test_der.py` (28 ✅) et `tests/test_ecrans.py` (28 ✅).
+
+**Choix faits seul**
+- Les DER créés vont dans `donnees/DER créés/`, nommés `DER_NOM_AAAA-MM-JJ.pdf`.
+- Si une case contient le mot « Charlie » (ex. un client prénommé Charlie), le DER est créé mais un avertissement s'affiche. Voir « Décisions à valider ».
+- Un objectif en trop (plus que de lignes dans le tableau) n'est pas écrit ; l'écran le signale déjà.
+
+**Incertain**
+- La vérification « pixel près » compare le rendu à 72 dpi à l'écran (144 dpi dans le test) : très fiable, mais ce n'est pas une comparaison du fichier octet par octet (impossible, puisqu'on ajoute du texte).
+
+**Test à faire demain**
+1. Lancez l'appli, déposez `tests\comptes_rendus\cr05.docx`.
+2. À droite, l'aperçu montre le vrai DER rempli ; modifiez une case : l'aperçu suit.
+3. Cliquez « Ouvrir le PDF » : le DER s'ouvre dans un nouvel onglet.
+4. Comparez-le à `app\exemple\DER_vierge_exemple.pdf` : seuls les pointillés ont changé.
+5. `.venv\Scripts\python tests\test_ecrans.py` : tout en ✅.

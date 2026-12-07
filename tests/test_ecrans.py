@@ -46,6 +46,40 @@ def main() -> int:
         b.verifie(code == 400 and res.get("erreur"), "Texte collé vide : message clair")
         code, corps, _ = c.requete("/api/extraire-texte", b"pas du json")
         b.verifie(code == 400, "Requête mal formée : refusée sans plantage")
+
+        # 5. Du dépôt au PDF : moins de 3 secondes
+        debut = time.perf_counter()
+        code, res = c.post_octets("/api/extraire?nom=cr05.docx", (CR / "cr05.docx").read_bytes())
+        corps = {"valeurs": {k: v["valeur"] for k, v in res["valeurs"].items()},
+                 "objectifs": [{k: o[k]["valeur"] for k in o} for o in res["objectifs"]],
+                 "email": {k: v["valeur"] for k, v in res["email"].items()}, "informations": "Test.",
+                 "support": "Papier"}
+        code, apercu = c.post_json("/api/der/apercu", corps)
+        code2, cree = c.post_json("/api/der/creer", corps)
+        duree = time.perf_counter() - debut
+        b.verifie(code == 200 and len(apercu["pages"]) == 2 and apercu["reste_identique"],
+                  "Aperçu du DER : 2 pages, texte du modèle inchangé")
+        b.verifie(code2 == 200 and cree["fichier"].startswith("DER_MOREAU_"), f"DER créé : {cree.get('fichier')}")
+        b.verifie(duree < 3, f"Du dépôt du compte rendu au PDF prêt : {duree:.2f} s (moins de 3 s)")
+        code, pdf, entetes = c.requete("/api/der/fichier?nom=" + urllib.parse.quote(cree["fichier"]))
+        b.verifie(code == 200 and pdf.startswith(b"%PDF"), "« Ouvrir le PDF » renvoie bien le PDF")
+        code, _ = c.get("/api/der/fichier?nom=..%2F..%2Fmodele.json")
+        b.verifie(code == 404, "Impossible d'ouvrir un autre fichier que les DER créés")
+        code3, cree2 = c.post_json("/api/der/creer", corps)
+        b.verifie(cree2["fichier"] != cree["fichier"], f"Un 2e DER le même jour n'écrase pas le 1er : {cree2['fichier']}")
+        code, res = c.post_json("/api/der/apercu", {"valeurs": {"nom": 123, "prenom": None}, "objectifs": "x"})
+        b.verifie(code == 200, "Données bizarres envoyées à l'aperçu : pas de plantage")
+
+        # 6. Mon modèle : déposer, enregistrer
+        pdf_modele = (RACINE / "app" / "exemple" / "DER_vierge_exemple.pdf").read_bytes()
+        code, m = c.post_octets("/api/modele/analyser?nom=Mon%20DER.pdf", pdf_modele)
+        b.verifie(code == 200 and len(m["zones"]) == 6, "Mon modèle : DER déposé, 6 passages proposés")
+        code, m2 = c.post_json("/api/modele/enregistrer", m)
+        b.verifie(code == 200 and m2["pdf"] == "modele.pdf", "Mon modèle : enregistré")
+        code, res = c.post_octets("/api/modele/analyser?nom=faux.pdf", b"pas un pdf")
+        b.verifie(code == 400 and "PDF" in res.get("erreur", ""), "Mon modèle : faux PDF refusé avec un message clair")
+        code, res = c.post_octets("/api/modele/analyser?nom=image.png", b"x")
+        b.verifie(code == 400, "Mon modèle : fichier qui n'est pas un PDF refusé")
     return b.fin()
 
 

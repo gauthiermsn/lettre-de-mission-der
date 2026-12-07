@@ -72,7 +72,7 @@ def _ecrire(page: pymupdf.Page, polices: Polices, rapport: Rapport, texte: str, 
     t = taille
     while p.font.text_length(texte, fontsize=t) > largeur and t > TAILLE_MIN:
         t = round(t - 0.25, 2)
-    if t < taille:
+    if t < taille * 0.9:  # une réduction minime ne mérite pas d'alerte
         rapport.avertir(f"« {nom_passage} » : texte long, écrit un peu plus petit ({t:g} au lieu de {taille:g}).")
     if p.font.text_length(texte, fontsize=t) > largeur:
         rapport.avertir(f"« {nom_passage} » : texte trop long pour la place disponible ; il dépasse.")

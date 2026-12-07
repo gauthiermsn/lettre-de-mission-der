@@ -333,3 +333,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .tableau select { width: 100%; }
 .tableau .absent { color: var(--texte-2); }
 .tableau select { background: var(--champ, #0a1711); color: var(--texte); border: 1px solid var(--bordure); border-radius: 6px; padding: 5px 6px; font: inherit; font-size: 12px; }
+
+/* ---------- Préparer : aperçu réel du DER ---------- */
+.apercu-reel { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; border-radius: 8px; }
+.apercu-reel img { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; }
+.apercu-reel.en-cours { opacity: .65; transition: opacity .2s; }

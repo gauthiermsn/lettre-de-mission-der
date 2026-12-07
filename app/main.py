@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import donnees
+from .api_der import routeur as routeur_der
 from .api_modele import donnees_ecran_modele, routeur as routeur_modele
 from .donnees import APP, FichierIllisible
 from .extraction import Contexte, LectureImpossible, extracteur_par_defaut, lire_octets, lire_texte_colle
@@ -117,4 +118,5 @@ async def api_extraire_texte(request: Request) -> JSONResponse:
 
 
 app.include_router(routeur_modele)
+app.include_router(routeur_der)
 enregistrer_ecrans()

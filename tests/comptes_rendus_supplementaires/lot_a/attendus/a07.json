@@ -1,0 +1,6 @@
+{"civilite": "Madame", "prenom": "Camille", "nom": "NGUYEN", "date_remise": "1 décembre 2026", "adresse": "3 bis rue Pasteur, 59000 Lille", "email": "c.nguyen@exemple.fr", "date_rdv": "4 décembre 2026",
+ "objectifs": [
+  {"objectif": "Réduire les impôts", "horizon": null, "montant": null},
+  {"objectif": "Projet immobilier", "horizon": "Moyen terme", "montant": null},
+  {"objectif": "Épargne de précaution", "horizon": null, "montant": null}
+ ]}

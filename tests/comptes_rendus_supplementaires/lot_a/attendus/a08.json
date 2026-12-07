@@ -1,0 +1,6 @@
+{"civilite": "Madame", "prenom": "Marie-Claire", "nom": "ROUSSEAU", "date_remise": "20 novembre 2026", "adresse": "14 allée des Tilleuls, 33600 Pessac", "email": "mc.rousseau@exemple.fr", "date_rdv": "24 novembre 2026",
+ "objectifs": [
+  {"objectif": "Valoriser un capital", "horizon": null, "montant": "60 000 €"},
+  {"objectif": "Revenus complémentaires", "horizon": null, "montant": "800 €/mois"},
+  {"objectif": "Transmission", "horizon": null, "montant": null}
+ ]}

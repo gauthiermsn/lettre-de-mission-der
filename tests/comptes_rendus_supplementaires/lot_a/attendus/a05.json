@@ -1,0 +1,7 @@
+{"civilite": "Monsieur", "prenom": "Jean-Marc", "nom": "LEFÈVRE", "date_remise": "2 décembre 2026", "adresse": "5 chemin des Vignes, 69300 Caluire-et-Cuire", "email": "jm.lefevre@exemple.fr", "date_rdv": "2 décembre 2026",
+ "objectifs": [
+  {"objectif": "Transmission", "horizon": "Long terme", "montant": null},
+  {"objectif": "Préparer la retraite", "horizon": "Long terme", "montant": "24 000 €/an"},
+  {"objectif": "Réduire les impôts", "horizon": null, "montant": null},
+  {"objectif": "Protéger sa famille", "horizon": null, "montant": null}
+ ]}

@@ -1,0 +1,6 @@
+{"civilite": "Monsieur", "prenom": "Bernard", "nom": "GIRAUD", "date_remise": "3 novembre 2026", "adresse": "27 avenue Jean Jaurès, 31000 Toulouse", "email": "b.giraud@exemple.fr", "date_rdv": "3 novembre 2026",
+ "objectifs": [
+  {"objectif": "Préparer la retraite", "horizon": "Moyen terme", "montant": "500 €/mois"},
+  {"objectif": "Réduire les impôts", "horizon": null, "montant": null},
+  {"objectif": "Valoriser un capital", "horizon": null, "montant": "120 000 €"}
+ ]}

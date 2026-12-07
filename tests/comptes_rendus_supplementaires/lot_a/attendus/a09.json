@@ -1,0 +1,6 @@
+{"civilite": "Monsieur", "prenom": "Rachid", "nom": "BENALI", "date_remise": null, "adresse": null, "email": "rachid.benali@exemple.fr", "date_rdv": "7 décembre 2026",
+ "objectifs": [
+  {"objectif": "Études des enfants", "horizon": "Long terme", "montant": "300 €/mois"},
+  {"objectif": "Projet immobilier", "horizon": "Moyen terme", "montant": "180 000 €"},
+  {"objectif": "Protéger sa famille", "horizon": null, "montant": null}
+ ]}

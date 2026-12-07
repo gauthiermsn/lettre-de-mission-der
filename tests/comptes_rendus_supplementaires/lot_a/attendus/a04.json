@@ -1,0 +1,6 @@
+{"civilite": "Monsieur", "prenom": "Kevin", "nom": "MOREL", "date_remise": "26 novembre 2026", "adresse": null, "email": "kevin.morel@exemple.fr", "date_rdv": "25 novembre 2026",
+ "objectifs": [
+  {"objectif": "Projet immobilier", "horizon": "Court terme", "montant": "250 000 €"},
+  {"objectif": "Épargne de précaution", "horizon": null, "montant": "10 000 €"},
+  {"objectif": "Valoriser un capital", "horizon": "Long terme", "montant": "150 €/mois"}
+ ]}

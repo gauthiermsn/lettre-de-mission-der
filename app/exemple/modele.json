@@ -3,11 +3,11 @@
   "cabinet": "THOMAS PATRIMOINE",
 
   "passages": [
-    { "id": "civilite",    "nom": "Civilité",       "type": "choix", "options": ["Monsieur", "Madame"], "exemple": "Monsieur" },
-    { "id": "prenom",      "nom": "Prénom",         "type": "texte", "exemple": "Client" },
-    { "id": "nom",         "nom": "Nom",            "type": "texte", "exemple": "EXEMPLE" },
-    { "id": "date_remise", "nom": "Date de remise", "type": "date",  "exemple": "12 novembre 2026" },
-    { "id": "adresse",     "nom": "Adresse",        "type": "texte", "exemple": "1 rue Exemple, 75000 Paris" }
+    { "id": "civilite",    "champ": "civilite",    "nom": "Civilité",       "type": "choix", "options": ["Monsieur", "Madame"], "exemple": "Monsieur" },
+    { "id": "prenom",      "champ": "prenom",      "nom": "Prénom",         "type": "texte", "exemple": "Client" },
+    { "id": "nom",         "champ": "nom",         "nom": "Nom",            "type": "texte", "exemple": "EXEMPLE" },
+    { "id": "date_remise", "champ": "date_remise", "nom": "Date de remise", "type": "date",  "exemple": "12 novembre 2026" },
+    { "id": "adresse",     "champ": "adresse",     "nom": "Adresse",        "type": "texte", "exemple": "1 rue Exemple, 75000 Paris" }
   ],
 
   "objectifs": {

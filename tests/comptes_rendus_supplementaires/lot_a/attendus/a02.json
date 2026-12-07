@@ -1,0 +1,6 @@
+{"civilite": "Madame", "prenom": "Sophie", "nom": "MARCHAND", "date_remise": null, "adresse": "8 rue du Moulin, 44000 Nantes", "email": "s.marchand@exemple.fr", "date_rdv": "17 novembre 2026",
+ "objectifs": [
+  {"objectif": "Épargne de précaution", "horizon": "Court terme", "montant": "15 000 €"},
+  {"objectif": "Études des enfants", "horizon": "Moyen terme", "montant": "400 €/mois"},
+  {"objectif": "Protéger sa famille", "horizon": null, "montant": null}
+ ]}

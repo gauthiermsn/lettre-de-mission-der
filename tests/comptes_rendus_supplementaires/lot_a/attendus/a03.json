@@ -1,0 +1,5 @@
+{"civilite": "Madame", "prenom": "Anne-Sophie", "nom": "DE LA TOUR", "date_remise": "19 novembre 2026", "adresse": "12 boulevard Victor Hugo, 06000 Nice", "email": "as.delatour@exemple.fr", "date_rdv": "19 novembre 2026",
+ "objectifs": [
+  {"objectif": "Transmission", "horizon": "Court terme", "montant": "300 000 €"},
+  {"objectif": "Revenus complémentaires", "horizon": null, "montant": "1 500 €/mois"}
+ ]}

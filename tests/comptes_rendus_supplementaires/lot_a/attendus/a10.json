@@ -1,0 +1,6 @@
+{"civilite": "Madame", "prenom": "Élodie", "nom": "FONTAINE", "date_remise": "1 décembre 2026", "adresse": "22 rue de la République, 13002 Marseille", "email": "elodie.fontaine@exemple.fr", "date_rdv": "1 décembre 2026",
+ "objectifs": [
+  {"objectif": "Réduire les impôts", "horizon": null, "montant": null},
+  {"objectif": "Préparer la retraite", "horizon": "Long terme", "montant": "1 000 €/mois"},
+  {"objectif": "Valoriser un capital", "horizon": null, "montant": "100 000 €"}
+ ]}

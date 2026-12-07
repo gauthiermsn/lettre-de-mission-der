@@ -1,0 +1,279 @@
+/* Agent DER — style Charlie Club (fidèle à docs/maquette/maquette.pdf) */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/instrument-serif-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --fond: #07100c;
+  --menu: #0a1611;
+  --panneau: #0d1c15;
+  --champ: #08140f;
+  --bordure: #1f3b2d;
+  --bordure-douce: #17301f;
+  --texte: #eef5f1;
+  --texte-2: #a9bdb3;
+  --accent: #3ec088;
+  --accent-fonce: #10291d;
+  --orange: #f2c45a;
+  --rouge: #e5675f;
+  --papier: #f3f6f4;
+  --papier-texte: #1b2420;
+  --rayon: 12px;
+  --h-champ: 34px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+
+/* ---------- Structure ---------- */
+.appli { display: flex; min-height: 100vh; }
+
+.menu {
+  width: 200px;
+  flex-shrink: 0;
+  background: var(--menu);
+  border-right: 1px solid var(--bordure-douce);
+  padding: 26px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.marque { font-weight: 600; font-size: 16px; padding: 0 10px; margin-bottom: 30px; }
+.marque em { font-family: "Instrument Serif", serif; color: var(--accent); font-size: 18px; font-weight: 400; }
+.menu-titre { font-size: 10.5px; letter-spacing: .14em; color: var(--texte-2); padding: 0 10px; margin-bottom: 10px; }
+.menu nav a {
+  display: block;
+  text-decoration: none;
+  color: var(--texte-2);
+  font-size: 13.5px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  margin-bottom: 4px;
+}
+.menu nav a:hover { color: var(--texte); }
+.menu nav a.actif { background: #13251c; color: var(--texte); font-weight: 500; }
+.menu-note {
+  margin-top: auto;
+  border: 1px solid var(--bordure-douce);
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 11.5px;
+  color: var(--texte-2);
+}
+
+.contenu { flex: 1; padding: 32px 40px 24px; max-width: 1180px; }
+
+/* ---------- En-tête de page ---------- */
+.surtitre { font-size: 10.5px; letter-spacing: .16em; color: var(--accent); font-weight: 600; margin: 0 0 4px; }
+.titre { font-size: 30px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 6px; }
+.titre em { font-family: "Instrument Serif", serif; font-weight: 400; color: var(--accent); font-size: 1.05em; }
+.chapo { color: var(--texte-2); font-size: 14px; max-width: 610px; margin: 0; }
+.entete { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; gap: 20px; }
+
+/* ---------- Grilles et panneaux ---------- */
+.grille-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: start; }
+.grille-2.egale { grid-template-columns: 1fr 1fr; }
+.colonne { display: flex; flex-direction: column; gap: 18px; }
+
+.panneau {
+  background: var(--panneau);
+  border: 1px solid var(--bordure-douce);
+  border-radius: var(--rayon);
+  padding: 20px;
+}
+.panneau-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
+.panneau h2 { font-size: 14.5px; font-weight: 600; margin: 0; }
+.panneau-tete .info { font-size: 11.5px; color: var(--texte-2); }
+.encart {
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  padding: 14px 15px;
+}
+.encart + .encart { margin-top: 12px; }
+.separateur { border: 0; border-top: 1px solid var(--bordure-douce); margin: 14px 0; }
+
+/* ---------- Champs ---------- */
+.champs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 12px; }
+.champs.trois { grid-template-columns: 1.6fr 1fr .9fr; }
+.champ label, .champ .etiquette {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11.5px; color: var(--texte-2); margin-bottom: 5px; gap: 6px; white-space: nowrap;
+}
+.champ input, .champ textarea {
+  width: 100%;
+  height: var(--h-champ);
+  background: var(--champ);
+  border: 1px solid var(--bordure);
+  border-radius: 7px;
+  padding: 0 10px;
+  font-size: 13px;
+  outline: none;
+}
+.champ textarea { height: auto; padding: 9px 10px; resize: vertical; line-height: 1.55; }
+.champ input:focus, .champ textarea:focus { border-color: var(--accent); }
+.champ.a-verifier input { border-color: #5e5427; }
+.champ.a-completer input { border-color: #5a2b28; }
+
+/* Points de confiance */
+.confiance { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; }
+.confiance::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.confiance.sur { color: var(--accent); }
+.confiance.verifier { color: var(--orange); }
+.confiance.completer { color: var(--rouge); }
+
+/* Choix Électronique / Papier */
+.bascule { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #5e5427; border-radius: 7px; overflow: hidden; }
+.bascule button {
+  height: var(--h-champ); border: 0; background: var(--champ); cursor: pointer; font-size: 13px;
+}
+.bascule button.choisi { background: var(--accent); color: #062014; font-weight: 500; }
+
+.ligne-reglages {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--champ); border-radius: 7px; padding: 10px 12px; font-size: 12px; margin-top: 12px;
+}
+.ligne-reglages a { color: var(--accent); font-size: 11.5px; }
+.sous-titre { font-size: 11.5px; color: var(--texte-2); margin: 0 0 8px; }
+
+/* ---------- Dépôt de fichier ---------- */
+.depot {
+  border: 1px dashed #2c5a43;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.depot svg { color: var(--accent); flex-shrink: 0; }
+.depot .nom { font-weight: 500; }
+.depot .detail { font-size: 11.5px; color: var(--texte-2); }
+.depot .bouton { margin-left: auto; }
+.coller { margin-top: 10px; font-size: 11.5px; color: var(--texte-2); }
+.coller a { color: var(--accent); }
+
+/* ---------- Boutons ---------- */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 34px; padding: 0 13px;
+  background: transparent; border: 1px solid var(--bordure); border-radius: 8px;
+  font-size: 12.5px; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.bouton:hover { border-color: #2f5c45; }
+.bouton.principal { background: var(--accent); border-color: var(--accent); color: #062014; font-weight: 600; }
+.bouton.principal:hover { background: #4fcf96; }
+.bouton.large { width: 100%; height: 40px; font-size: 13.5px; }
+.bouton.discret { color: var(--accent); }
+.pastille-statut {
+  border: 1px solid var(--bordure); border-radius: 20px; padding: 6px 12px; font-size: 11.5px; white-space: nowrap;
+}
+.badge {
+  background: #173627; color: #8fe0b9; border-radius: 20px; padding: 3px 9px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .05em;
+}
+
+/* ---------- Contrôles ---------- */
+.controles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; font-size: 12px; }
+.controles .ok::before { content: "✓"; color: var(--accent); margin-right: 9px; }
+.controles .alerte { color: var(--orange); }
+.controles .alerte::before { content: "!"; margin-right: 11px; font-weight: 700; }
+
+/* ---------- Aperçus (papier blanc) ---------- */
+.papier {
+  background: var(--papier);
+  color: var(--papier-texte);
+  border-radius: 8px;
+  padding: 18px 20px;
+  font-size: 12.5px;
+}
+.papier .cabinet { font-size: 10.5px; letter-spacing: .12em; color: #5d6b64; margin-bottom: 8px; }
+.papier h3 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.papier p { margin: 0 0 7px; }
+.papier .barre { height: 7px; background: #dfe6e2; border-radius: 4px; margin: 0 0 9px; }
+.rempli { background: #cfeedd; border-radius: 3px; padding: 1px 4px; }
+.repere { background: #fde7a9; border-radius: 3px; padding: 1px 4px; }
+.sous-apercu { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 11.5px; color: var(--texte-2); }
+
+/* ---------- Brouillon ---------- */
+.meta-mail { font-size: 12px; margin-bottom: 4px; }
+.meta-mail span { color: var(--texte-2); margin-right: 4px; }
+.message {
+  border: 1px solid var(--bordure); border-radius: 8px; padding: 11px 13px; margin: 12px 0;
+  font-size: 12.5px; line-height: 1.6;
+}
+.message p { margin: 0; }
+.piece-jointe { color: var(--accent); font-size: 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+.mention { text-align: center; font-size: 11.5px; color: var(--texte-2); margin: 12px 0 0; }
+
+/* ---------- Tableau « Mon modèle » ---------- */
+.tableau { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 14px 0 16px; }
+.tableau th {
+  text-align: left; font-size: 10.5px; letter-spacing: .1em; color: var(--texte-2); font-weight: 500;
+  padding: 0 0 7px; border-bottom: 1px solid var(--bordure-douce);
+}
+.tableau td { padding: 9px 10px 4px 0; vertical-align: top; }
+.tableau .devient { color: #8fe0b9; white-space: nowrap; }
+.tableau .trouve { color: var(--accent); white-space: nowrap; }
+.texte-2 { color: var(--texte-2); font-size: 12px; }
+
+/* ---------- Onglets E-mail ---------- */
+.onglets { display: flex; gap: 8px; margin-bottom: 18px; }
+.onglet {
+  height: 32px; padding: 0 13px; border: 1px solid var(--bordure); border-radius: 18px;
+  background: transparent; font-size: 12px; cursor: pointer;
+}
+.onglet.actif { background: #13251c; }
+.onglet.nouveau { border-style: dashed; color: #8fe0b9; }
+.cases { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.case {
+  border: 1px solid var(--bordure); border-radius: 5px; background: transparent; color: #8fe0b9;
+  font-size: 11.5px; padding: 4px 8px; cursor: pointer;
+}
+.case-a-cocher { display: flex; align-items: center; gap: 10px; margin: 16px 0; font-size: 13px; }
+.case-a-cocher input { accent-color: var(--accent); width: 15px; height: 15px; }
+.actions { display: flex; gap: 10px; }
+.mail-apercu .de { font-size: 11px; color: #6b7a73; margin-bottom: 10px; }
+.mail-apercu .objet { font-weight: 600; margin-bottom: 10px; }
+.mail-apercu .signature { color: #5d6b64; margin-top: 12px; }
+.mail-apercu .jointe {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 12px;
+  border: 1px solid #dfe6e2; border-radius: 6px; padding: 7px 11px; font-size: 11.5px;
+}
+.coche::before { content: "✓"; color: var(--accent); margin-right: 7px; }
+
+/* ---------- Réglages ---------- */
+.boite-mail .tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.boite-mail h3 { font-size: 14px; font-weight: 500; margin: 0; }
+.boite-mail ul { list-style: none; padding: 0; margin: 8px 0 12px; font-size: 12.5px; }
+.boite-mail li { margin-bottom: 4px; }
+.boite-mail li::before { content: "✓"; color: var(--accent); margin-right: 9px; }
+.boite-mail p { font-size: 12px; color: var(--texte-2); margin: 0 0 10px; }
+.note { font-size: 11.5px; color: var(--texte-2); margin: 14px 0 0; }
+
+/* ---------- Pied de page ---------- */
+.pied {
+  display: flex; justify-content: space-between;
+  border-top: 1px solid var(--bordure-douce);
+  margin-top: 24px; padding-top: 16px;
+  font-size: 11px; color: var(--texte-2);
+}

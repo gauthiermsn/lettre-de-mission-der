@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <p class="surtitre">NOUVEAU CLIENT</p>
+    <h1 class="titre">Préparer un DER, <em>en une minute.</em></h1>
+    <p class="chapo">Déposez le compte rendu, vérifiez, créez le brouillon.</p>
+  </div>
+  <span class="pastille-statut">Gmail connecté · brouillons</span>
+</div>
+
+<div class="grille-2">
+  <!-- Colonne gauche : les champs -->
+  <div class="colonne">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>1 · Le compte rendu</h2></div>
+      <div class="depot">
+        <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1H3.5A2.5 2.5 0 0 0 1 3.5v15A2.5 2.5 0 0 0 3.5 21h13a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M12 1v7h7"/></svg>
+        <div>
+          <div class="nom">CR DUP-01.pdf</div>
+          <div class="detail">Lu sur cet ordinateur · 9 champs trouvés</div>
+        </div>
+        <button class="bouton" type="button">Changer</button>
+      </div>
+      <p class="coller">Fichier .pdf, .docx ou .txt — ou <a href="#">coller le texte</a>.</p>
+    </section>
+
+    <section class="panneau">
+      <div class="panneau-tete"><h2>2 · Dans le DER</h2><span class="info">5 champs · votre modèle</span></div>
+      <div class="champs">
+        <div class="champ"><label>Civilité <span class="confiance sur">sûr</span></label><input value="Monsieur"></div>
+        <div class="champ"><label>Prénom <span class="confiance sur">sûr</span></label><input value="Jean"></div>
+        <div class="champ"><label>Nom <span class="confiance sur">sûr</span></label><input value="DUPONT"></div>
+        <div class="champ"><label>Date de remise <span class="confiance sur">sûr</span></label><input value="12 novembre 2026"></div>
+      </div>
+      <div class="champ" style="margin-top:12px">
+        <div class="etiquette">Support de remise <span class="confiance verifier">à vérifier</span></div>
+        <div class="bascule">
+          <button type="button" class="choisi">Électronique</button>
+          <button type="button">Papier</button>
+        </div>
+      </div>
+      <div class="ligne-reglages">
+        <span>Fait à <strong>Paris</strong> · par <strong>Thomas HIGADÈRE</strong></span>
+        <a href="/reglages">Vos réglages ›</a>
+      </div>
+      <hr class="separateur">
+      <p class="sous-titre">Vos objectifs · rubrique présente dans votre modèle</p>
+      <div class="champs trois">
+        <div class="champ a-verifier"><label>Objectif <span class="confiance verifier">à vérifier</span></label><input value="Études des enfants"></div>
+        <div class="champ a-verifier"><label>Horizon <span class="confiance verifier">à vérifier</span></label><input value="Moyen terme"></div>
+        <div class="champ a-completer"><label>Montant <span class="confiance completer">à compléter</span></label><input value=""></div>
+      </div>
+    </section>
+
+    <section class="panneau">
+      <div class="panneau-tete"><h2>3 · Pour l’e-mail</h2></div>
+      <div class="champs">
+        <div class="champ"><label>E-mail du client <span class="confiance sur">sûr</span></label><input value="j.dupont@exemple.fr"></div>
+        <div class="champ"><label>Date du rendez-vous <span class="confiance sur">sûr</span></label><input value="12 novembre 2026"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Colonne droite : contrôles, aperçu, brouillon -->
+  <div class="colonne">
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Contrôles</h2><span class="badge">PRÊT À RELIRE</span></div>
+      <div class="controles">
+        <span class="ok">Passages du modèle trouvés</span>
+        <span class="ok">Texte réglementaire inchangé</span>
+        <span class="ok">Aucune case vide dans le DER</span>
+        <span class="alerte">RC Pro : fin le 31/12/2026</span>
+      </div>
+    </section>
+
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Aperçu du DER</h2><span class="info">DER_DUP-01_2026-12-07.pdf</span></div>
+      <div class="papier">
+        <div class="cabinet">THOMAS PATRIMOINE</div>
+        <h3>Document d'entrée en relation</h3>
+        <p>Remis à <span class="rempli">Monsieur Jean DUPONT</span></p>
+        <p>Remis le <span class="rempli">12 novembre 2026</span> par <span class="rempli">Thomas HIGADÈRE</span></p>
+        <div class="barre" style="width:82%"></div>
+        <div class="barre" style="width:75%"></div>
+        <div class="barre" style="width:54%"></div>
+        <p>Support : <span class="rempli">électronique</span></p>
+        <p>Fait à <span class="rempli">Paris</span>, le <span class="rempli">12 novembre 2026</span>.</p>
+      </div>
+      <div class="sous-apercu"><button class="bouton" type="button">Ouvrir le PDF</button> En vert : les seules zones remplies.</div>
+    </section>
+
+    <section class="panneau">
+      <div class="panneau-tete"><h2>Le brouillon</h2></div>
+      <div class="meta-mail"><span>À</span>j.dupont@exemple.fr</div>
+      <div class="meta-mail"><span>Objet</span>Votre document d'entrée en relation</div>
+      <div class="message">
+        <p>Bonjour Monsieur Dupont,</p>
+        <p>Suite à notre rendez-vous du 12 novembre, vous trouverez ci-joint notre document d'entrée en relation.</p>
+        <p>Bien cordialement,</p>
+      </div>
+      <div class="piece-jointe">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
+        DER_DUP-01_2026-12-07.pdf · signature ajoutée
+      </div>
+      <button class="bouton principal large" type="button">Créer le brouillon</button>
+      <p class="mention">Rien n'est envoyé : vous relisez et envoyez vous-même.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

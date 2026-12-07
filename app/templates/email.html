@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <p class="surtitre">UNE SEULE FOIS</p>
+    <h1 class="titre">Votre e-mail, <em>à votre façon.</em></h1>
+    <p class="chapo">Écrivez une fois le mail qui accompagne le DER. Les cases entre crochets sont remplies pour chaque client.</p>
+  </div>
+</div>
+
+<div class="onglets">
+  <button class="onglet actif" type="button">Envoi du DER</button>
+  <button class="onglet" type="button">Relance si non signé</button>
+  <button class="onglet nouveau" type="button">+ Nouveau modèle</button>
+</div>
+
+<div class="grille-2 egale">
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Le modèle</h2></div>
+    <div class="champ"><label>Objet</label><input value="Votre document d'entrée en relation"></div>
+    <div class="champ" style="margin-top:12px">
+      <label>Message</label>
+      <textarea rows="7">Bonjour [civilité] [nom],
+
+Suite à notre rendez-vous du [date], vous trouverez ci-joint notre document d'entrée en relation.
+
+Je reste à votre disposition pour toute question.</textarea>
+    </div>
+    <p class="sous-titre" style="margin-top:12px">Insérer une case</p>
+    <div class="cases">
+      <button class="case" type="button">[civilité]</button>
+      <button class="case" type="button">[prénom]</button>
+      <button class="case" type="button">[nom]</button>
+      <button class="case" type="button">[date]</button>
+      <button class="case" type="button">[conseiller]</button>
+      <button class="case" type="button">[lieu]</button>
+    </div>
+    <div class="encart">
+      <h3 style="font-size:13.5px;font-weight:500;margin:0 0 6px">Signature</h3>
+      <div class="coche" style="font-size:12px;margin-bottom:6px">Outlook : votre signature par défaut est ajoutée automatiquement.</div>
+      <div class="champ">
+        <label>Gmail : collez votre signature une fois (Gmail › Paramètres › Signature)</label>
+        <textarea rows="3">Thomas Higadère
+Thomas Patrimoine · 01 00 00 00 00</textarea>
+      </div>
+    </div>
+    <label class="case-a-cocher"><input type="checkbox" checked> Joindre le DER en PDF</label>
+    <div class="actions">
+      <button class="bouton principal" type="button">Enregistrer le modèle</button>
+      <button class="bouton" type="button">Revenir au texte par défaut</button>
+    </div>
+  </section>
+
+  <section class="panneau">
+    <div class="panneau-tete"><h2>L'aperçu</h2><span class="info">avec un client d'exemple</span></div>
+    <div class="papier mail-apercu">
+      <div class="de">À : j.dupont@exemple.fr</div>
+      <div class="objet">Votre document d'entrée en relation</div>
+      <p>Bonjour <span class="rempli">Monsieur</span> <span class="rempli">Dupont</span>,</p>
+      <p>Suite à notre rendez-vous du <span class="rempli">12 novembre 2026</span>, vous trouverez ci-joint notre document d'entrée en relation.</p>
+      <p>Je reste à votre disposition pour toute question.</p>
+      <div class="signature">Thomas Higadère<br>Thomas Patrimoine · 01 00 00 00 00</div>
+      <div class="jointe">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
+        DER_DUP-01_2026-12-07.pdf
+      </div>
+    </div>
+    <p class="texte-2" style="margin:12px 0 0">Le brouillon s'ouvre dans votre messagerie. Rien ne part sans votre clic.</p>
+  </section>
+</div>
+{% endblock %}

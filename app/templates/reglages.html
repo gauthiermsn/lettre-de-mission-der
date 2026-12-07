@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="entete">
+  <div>
+    <p class="surtitre">UNE SEULE FOIS</p>
+    <h1 class="titre">Connexion <em>et réglages.</em></h1>
+    <p class="chapo">Branchez votre boîte mail pour préparer les brouillons, et indiquez une fois vos informations de cabinet. Le texte du mail se règle dans l'onglet E-mail.</p>
+  </div>
+</div>
+
+<div class="grille-2 egale">
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Votre boîte mail</h2></div>
+
+    <div class="encart boite-mail">
+      <div class="tete"><h3>Gmail</h3><span class="badge">CONNECTÉ</span></div>
+      <p style="color:var(--texte)">cabinet@exemple.fr</p>
+      <ul>
+        <li>Dépose les brouillons dans votre Gmail</li>
+        <li>Mot de passe d'application gardé dans le coffre Windows</li>
+        <li>N'envoie rien sans vous</li>
+      </ul>
+      <button class="bouton" type="button">Déconnecter</button>
+    </div>
+
+    <div class="encart boite-mail">
+      <h3>Outlook (sur cet ordinateur)</h3>
+      <p>Utilise Outlook installé sur ce PC, avec votre signature par défaut. Aucun mot de passe à saisir.</p>
+      <button class="bouton principal" type="button">Utiliser Outlook</button>
+    </div>
+
+    <div class="encart boite-mail">
+      <h3>Autre messagerie</h3>
+      <p>Le mail s'ouvre prérempli dans votre messagerie, avec le dossier du PDF à joindre.</p>
+      <button class="bouton" type="button">Choisir</button>
+    </div>
+
+    <p class="note">Gmail : créez un mot de passe d'application dans votre compte Google (Sécurité › Mots de passe des applications). Il reste sur cet ordinateur, dans le coffre Windows. Vous pouvez le révoquer à tout moment depuis votre compte Google.</p>
+  </section>
+
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Le cabinet</h2></div>
+    <div class="champs">
+      <div class="champ"><label>Lieu</label><input value="Paris"></div>
+      <div class="champ"><label>Conseiller</label><input value="Thomas HIGADÈRE"></div>
+      <div class="champ"><label>RC Pro valable jusqu'au</label><input value="31/12/2026"></div>
+      <div class="champ"><label>ORIAS valable jusqu'au</label><input value="28/02/2027"></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

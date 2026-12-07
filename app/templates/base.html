@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent DER · Charlie Club</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="appli">
+  <aside class="menu">
+    <div class="marque">Charlie <em>Club</em></div>
+    <div class="menu-titre">AGENT DER</div>
+    <nav>
+      {% for chemin, _, libelle in menu %}
+      <a href="{{ chemin }}" class="{{ 'actif' if chemin == actif }}">{{ libelle }}</a>
+      {% endfor %}
+    </nav>
+    <div class="menu-note">Tout tourne sur cet ordinateur. Aucune IA au remplissage.</div>
+  </aside>
+
+  <main class="contenu">
+    {% block contenu %}{% endblock %}
+    <footer class="pied">
+      <span>Charlie Club · Des pistes à adapter à votre cabinet, et non un avis juridique.</span>
+      <span>L'application prépare. Vous décidez.</span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

@@ -68,7 +68,9 @@ def main() -> int:
 
     modele = json.loads((RACINE / "app" / "exemple" / "modele.json").read_text(encoding="utf-8"))
     reglages = json.loads((RACINE / "app" / "exemple" / "reglages.json").read_text(encoding="utf-8"))
-    depots = json.loads((DOSSIER / "depots.json").read_text(encoding="utf-8"))
+    # depots.json est facultatif : sans lui, la date du fichier sert de date de dépôt (pour « hier »).
+    fichier_depots = DOSSIER / "depots.json"
+    depots = json.loads(fichier_depots.read_text(encoding="utf-8")) if fichier_depots.exists() else {}
     extracteur = extracteur_par_defaut()
 
     bilan: dict[str, dict] = {}
@@ -78,9 +80,21 @@ def main() -> int:
     depassements = []
 
     fichiers = sorted(p for p in DOSSIER.iterdir() if p.suffix in (".txt", ".docx", ".pdf"))
+    if not fichiers:
+        print(f"Aucun compte rendu (.txt, .docx, .pdf) dans {DOSSIER}")
+        return 1
     for chemin in fichiers:
-        attendu = json.loads((DOSSIER / "attendus" / f"{chemin.stem}.json").read_text(encoding="utf-8"))
-        contexte = Contexte(date_depot=date.fromisoformat(depots[chemin.name]),
+        fichier_attendu = DOSSIER / "attendus" / f"{chemin.stem}.json"
+        if not fichier_attendu.exists():
+            print(f"⚠ {chemin.name} ignoré : pas de réponses attendues dans attendus/{chemin.stem}.json")
+            continue
+        try:
+            attendu = json.loads(fichier_attendu.read_text(encoding="utf-8"))
+        except ValueError as e:
+            print(f"⚠ {chemin.name} ignoré : attendus/{chemin.stem}.json mal écrit ({e})")
+            continue
+        jour = depots.get(chemin.name) or date.fromtimestamp(chemin.stat().st_mtime).isoformat()
+        contexte = Contexte(date_depot=date.fromisoformat(jour),
                             conseiller=reglages["conseiller"], cabinet=modele.get("cabinet", ""))
 
         a = time.perf_counter()

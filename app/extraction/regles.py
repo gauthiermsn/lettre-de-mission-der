@@ -10,13 +10,19 @@ import re
 from .dates import DateTrouvee, formater, trouver_dates
 from .interface import A_VERIFIER, SUR, Champ, Contexte, Resultat
 from .objectifs import trouver_objectifs
-from .personnes import identifier_client
+from .personnes import PRENOMS, identifier_client
 from .texte import Phrase, cle, ligne_autour, normaliser, phrase_a, phrases
 
 # ---------- Dates ----------
 RE_FUTUR = re.compile(
     r"prochain|prochaine|enverra|enverrai|\bsera\b|seront|à envoyer|à transmettre|à remettre|avant le|relance|"
-    r"rappeler|fixé|suivant|transmettra|jusqu'au|après signature", re.IGNORECASE)
+    r"rappeler|fixé|suivant|transmettra|jusqu'au|après signature|envoyer\b|remettre\b|après (?:la réunion|le r)|"
+    r"☐|\[ \]", re.IGNORECASE)
+# « initialement prévu le 3/12 », « décalé du 3/12 » : ce n'est plus la date du rendez-vous.
+RE_ANCIENNE_DATE = re.compile(
+    r"(?:initialement|au départ|d'abord)\s+(?:prévu|fixé)e?\s*(?:le|au|pour)?\s*$|"
+    r"(?:décalé|reporté|déplacé|avancé)e?\s+(?:du|depuis le)\s*$", re.IGNORECASE)
+RE_DECALAGE = re.compile(r"décal|report|déplac", re.IGNORECASE)
 RE_PAS_RDV = re.compile(r"contact|téléphon|appel|orienté|\bnée?\b|depuis|naissance", re.IGNORECASE)
 RE_RDV_AVANT = re.compile(
     r"(?:\brdv\b|rendez-vous|entretien|réunion|\bvue?\b|reçue?|rencontrée?|visio|compte[ -]rendu)[^.;]*$",
@@ -92,7 +98,7 @@ class _Analyse:
                 continue
             if RE_DER.search(phrase_txt) and not RE_RDV_AVANT.search(avant):
                 continue  # c'est la date de remise du DER
-            if RE_PAS_RDV.search(avant[-30:]):
+            if RE_PAS_RDV.search(avant[-30:]) or RE_ANCIENNE_DATE.search(avant):
                 continue
             score = 0
             if RE_RDV_AVANT.search(avant) or RE_DATE_SEULE.match(avant):
@@ -123,11 +129,22 @@ class _Analyse:
             return Champ()
         return Champ.trouve(formater(d.valeur), confiance, self.source(d.debut))
 
+    def _rdv_certain(self) -> DateTrouvee | None:
+        """Date du rendez-vous seulement s'il n'y a aucun doute (pas de décalage, une seule date forte)."""
+        rdv, _ = self.date_rdv_trouvee()
+        if not rdv or RE_DECALAGE.search(self.texte):
+            return None
+        forts = {d.valeur for score, d in self._rdv_candidats() if score == 2}
+        return rdv if len(forts) <= 1 else None
+
     # ----- Date de remise du DER -----
     def date_remise(self) -> Champ:
+        """Mieux vaut vide que faux : au moindre doute, la case reste à compléter."""
+        der_cite = False
         for phrase in self.phrases:
             if not RE_DER.search(phrase.texte):
                 continue
+            der_cite = True
             dates = [d for d in self.dates if phrase.debut <= d.debut < phrase.fin and not d.relative]
             futur = RE_FUTUR.search(phrase.texte)
             if dates:
@@ -138,11 +155,14 @@ class _Analyse:
                 return Champ()  # « DER à envoyer », « sera envoyé » : pas encore remis
             if RE_DER_FAIT.search(phrase.texte) or re.search(r"main propre|jour même|ce jour|lors du|pendant",
                                                                phrase.texte, re.IGNORECASE):
-                rdv, _ = self.date_rdv_trouvee()
+                rdv = self._rdv_certain()
                 if rdv:
                     return Champ.trouve(formater(rdv.valeur), A_VERIFIER, phrase.texte)
+                return Champ()
+        if der_cite:
+            return Champ()  # DER cité sans qu'on sache s'il est remis : on ne devine pas
         # Aucune mention du DER : on propose la date du rendez-vous, à vérifier.
-        rdv, _ = self.date_rdv_trouvee()
+        rdv = self._rdv_certain()
         if rdv:
             return Champ.trouve(formater(rdv.valeur), A_VERIFIER, "Proposé : date du rendez-vous")
         return Champ()
@@ -170,8 +190,17 @@ class _Analyse:
         complets = [t for t in avec_nom if prenom and prenom.split("-")[0] in cle(t[0])]
         if len(complets) == 1:
             return Champ.trouve(complets[0][0], SUR, self.source(complets[0][1]))
-        choix = (avec_nom or trouves)[0]
-        return Champ.trouve(choix[0], A_VERIFIER, self.source(choix[1]))
+        if len(avec_nom) > 1:
+            # « antoine.girard@ » (le fils) : un autre prénom que celui du client est écarté.
+            def autre_prenom(adr: str) -> bool:
+                return any(len(x) > 2 and x != prenom and x in PRENOMS
+                           for x in re.split(r"[._-]+", cle(adr.split("@")[0])))
+            avec_nom = [t for t in avec_nom if not autre_prenom(t[0])]
+        if len(avec_nom) == 1:
+            return Champ.trouve(avec_nom[0][0], A_VERIFIER, self.source(avec_nom[0][1]))
+        if avec_nom or len(trouves) > 1:
+            return Champ()  # plusieurs adresses possibles : on ne choisit pas
+        return Champ.trouve(trouves[0][0], A_VERIFIER, self.source(trouves[0][1]))
 
     # ----- Adresse -----
     def adresse(self) -> Champ:

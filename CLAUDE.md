@@ -28,7 +28,7 @@ Gauthier. Ingénieur, mais débutant en code. Windows. Explique chaque étape en
 - Aucune case n'est obligatoire : une case vide (rouge) ne bloque jamais la création du DER ni du brouillon.
 - Installation très facile : un dossier .exe à télécharger, double-clic, ça marche. Aucun Python ni réglage à installer chez le CGP.
 - Rapide et fiable dès le dépôt du compte rendu : moins de 3 secondes jusqu'au PDF, viser moins d'1 seconde pour l'extraction.
-- Pas de bibliothèque lourde (pas de spaCy, pandas, torch…). Chaque nouvelle dépendance est justifiée. Les bibliothèques lentes à charger (dateparser) se chargent une fois au démarrage, jamais à chaque dépôt. Pour les dates : d'abord des regex, dateparser seulement en secours.
+- Pas de bibliothèque lourde (pas de spaCy, pandas, torch…). Chaque nouvelle dépendance est justifiée. Les bibliothèques lentes à charger se chargent une fois au démarrage, jamais à chaque dépôt. Dates, noms, montants : regex seulement pour l'instant (pas de dateparser ni de rapidfuzz).
 - Un fichier illisible ou bizarre ne fait jamais planter l'appli : message clair, champs modifiables à la main.
 
 ## Les écrans (fidèles à docs/maquette/maquette.pdf)
@@ -52,7 +52,8 @@ Fond #07100c, panneaux #0d1c15, bordures #1f3b2d, texte #eef5f1, texte secondair
 ## Choix techniques (V1)
 - Python 3.13 + FastAPI, serveur sur localhost, ouvert automatiquement dans le navigateur.
 - Interface : HTML/CSS + Alpine.js. Pas de framework lourd.
-- Extraction par code : regex, dateparser en français, rapidfuzz, python-docx. L'extracteur essaie plusieurs méthodes et donne un niveau de confiance par champ.
+- Extraction par code : regex seulement (pas de dateparser ni de rapidfuzz pour l'instant). Bibliothèques actuelles : python-docx (.docx) et PyMuPDF (.pdf). L'extracteur donne un niveau de confiance par champ.
+- Règle de l'extracteur : mieux vaut vide que faux. Au moindre doute (objectif écarté, plusieurs dates, rendez-vous décalé, plusieurs e-mails), la case reste vide ; un champ « sûr » ne doit jamais être faux.
 - L'extraction est rangée derrière une interface simple, pour pouvoir ajouter plus tard une IA (clé API, par exemple Mistral) sans toucher au reste.
 - Le modèle du cabinet est décrit dans un fichier JSON (passages, rubrique objectifs, informations complémentaires, support de remise) ; l'écran « Préparer un DER » se construit à partir de ce fichier.
 - PDF avec PyMuPDF : seuls les passages choisis changent, même police et même taille ; le reste est identique au modèle.

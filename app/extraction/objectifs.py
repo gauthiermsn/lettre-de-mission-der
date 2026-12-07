@@ -20,10 +20,12 @@ CATEGORIES = [
      r"revenus? compl[ée]mentaires?|compl[ée]ments? de revenus?|compl[ée]ter (?:ses|son|leurs?) revenus?", True),
     ("Épargne de précaution",
      r"pr[ée]caution|[ée]pargne de s[ée]curit[ée]|matelas de s[ée]curit[ée]|[ée]pargne de secours|impr[ée]vus|"
-     r"coups? durs?|[ée]pargne disponible|r[ée]serve de s[ée]curit[ée]", True),
+     r"[ée]pargne disponible|r[ée]serve de s[ée]curit[ée]", True),
     ("Études des enfants", r"\b[ée]tudes\b", True),
+    ("Transmission", r"donation", False),  # « donation des parents évoquée » n'est pas un objectif du client
     ("Transmission",
-     r"transmission|transmettre (?:à|a|son|sa|ses|leur|le patrimoine|l'entreprise)|donation|h[ée]ritiers|"
+     r"transmission|transmettre (?:(?:à|a|aux) (?:ses |leurs )?(?:enfants|petits|h[ée]ritiers)|"
+     r"(?:son|sa|leur|le) (?:patrimoine|entreprise|capital|maison)|l'entreprise)|h[ée]ritiers|"
      r"(?:pr[ée]parer|organiser|anticiper) (?:sa|la|leur) succession|\bleur donner\b|"
      r"\bdonner\b[^.;\n]{0,40}(?:enfants|petits-enfants)", True),
     ("Protéger sa famille",
@@ -35,7 +37,7 @@ CATEGORIES = [
      r"placements? financiers?", True),
     ("Valoriser un capital", r"\bPEA\b", False),  # « PEA ~30k » dans un inventaire n'est pas un objectif
     ("Réduire les impôts",
-     r"r[ée]duire (?:ses|son|les|leurs?) imp[ôo]ts?|\bimp[ôo]ts?\b|d[ée]fiscalis|fiscalit[ée]|fiscale?\b|"
+     r"r[ée]duire (?:ses|son|les|leurs?) imp[ôo]ts?|\bimp[ôo]ts?\b|d[ée]fiscalis|(?:optimis|all[ée]g|r[ée]dui|baiss)\w*\s+(?:de\s+)?(?:sa|la|leur)\s+fiscalit[ée]|fiscale?\b|"
      r"optimisation fiscale|r[ée]duire (?:l')?IR\b|\bIR\b|\bIFI\b", False),
     ("Projet immobilier",
      r"(?:achat|acheter|acqu[ée]rir|acquisition)\b[^.;\n]{0,40}?(?:r[ée]sidence|appart|maison|immobili|logement"
@@ -63,6 +65,13 @@ RE_INTENTION = re.compile(
     r"pr[ée]voi[tr]|\bvis[ée]|optimis|r[ée]dui|organis|\bplac|[ée]pargn|\bouvr|\bgard|achet|commenc|"
     r"mettre de c[ôo]t[ée]|g[ée]n[ée]r|investi|compte\b|\br[êe]v(?:e|es|ent|ait|aient)\b|priorit|all[ée]ger|"
     r"baisser|cherche", re.IGNORECASE)
+# Objectif refusé, réglé ou repoussé : jamais proposé (mieux vaut vide que faux).
+RE_REFUS = re.compile(
+    r"[ée]cart[ée]|pas int[ée]ress|plus tard|[àa] l'occasion|ne souhaite pas|ne veut pas|ne pas vouloir|refus|"
+    r"r[ée]gl[ée]e?s?\b|pas un objectif|rien [àa] pr[ée]voir|pas (?:de |d')?(?:besoin|sujet|priorit)|"
+    r"pas pour (?:le moment|l'instant|maintenant)|repouss|report[ée]|aucun int[ée]r[êe]t|pas (?:sa|son|leur) "
+    r"(?:pr[ée]occupation|priorit)", re.IGNORECASE)
+RE_MOTS_CLES = re.compile(r"^\W*(?:mots[- ]cl[ée]s|tags|keywords)\b", re.IGNORECASE)
 RE_LIGNE_OBJECTIFS = re.compile(r"^\W*(?:objectifs?|projets?|attentes|souhaits?)\b", re.IGNORECASE)
 RE_TITRE_LISTE = re.compile(r"(objectifs?|souhaite|souhaits|veut|projets?|attentes|priorités)\s*:\s*$",
                             re.IGNORECASE)
@@ -156,7 +165,7 @@ def _decouper(phrase: Phrase) -> list[Segment]:
             continue
         entre = phrase.texte[a_fin:b_debut]
         meilleure = None
-        for m in re.finditer(r",\s*et\s|\s+et\s+|,\s*|\s\+\s|\s+puis\s+|\s+ainsi que\s+|\s+tout en\s+", entre):
+        for m in re.finditer(r",\s*et\s|\s+et\s+|(?<!\d),(?!\d)\s*|\s\+\s|\s+puis\s+|\s+ainsi que\s+|\s+tout en\s+", entre):
             meilleure = m
         coupures.append(a_fin + meilleure.start() if meilleure else b_debut)
     coupures = sorted(set(coupures))
@@ -232,7 +241,7 @@ def trouver_objectifs(texte: str, liste: list[Phrase], depot: date) -> list[dict
             if not cats:
                 continue
             retenues = [c for c in cats if c[3] or intention]
-            if not retenues:
+            if not retenues or RE_REFUS.search(seg.texte) or RE_MOTS_CLES.match(lignes[phrase.ligne]):
                 continue
             nom, pos = retenues[0][0], retenues[0][1]
             montant = _montant_proche(texte, seg, pos)

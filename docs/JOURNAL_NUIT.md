@@ -12,6 +12,8 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 4. **Exemple de DER** : un DER fictif d'un cabinet inventé (« Cabinet Exemple Patrimoine ») est livré avec l'appli et sert tant que vous n'avez pas déposé le vôtre. L'ancien `app/exemple/modele.json` (Thomas Patrimoine, schéma de l'étape 1) a été remplacé par celui du DER fictif (pas de fichier supprimé).
 5. **Le mot « Charlie » dans une case** (ex. client prénommé Charlie) : le DER est créé, avec un avertissement à l'écran. Plus prudent serait de bloquer, mais cela empêcherait de servir un vrai client nommé Charlie. À vous de dire.
 6. **Historique (étape 9)** : aucun bouton pour l'effacer (règle « ne rien supprimer »). Les écrans Clients et Journal ne sont pas dessinés dans la maquette : je les ai faits simples, dans le même style.
+7. **.exe non signé (étape 10)** : Windows prévient au premier lancement (« Exécuter quand même »). Un certificat de signature coûte de l'argent : à vous de décider.
+8. **Fenêtre noire** visible quand l'application tourne (la fermer l'arrête). On pourra la cacher plus tard.
 
 ---
 
@@ -224,3 +226,32 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 1. Préparez deux DER (ex. `cr05.docx` puis `cr01.txt`) et créez les brouillons.
 2. Menu « Clients » : les deux clients apparaissent, avec le lien vers leur PDF.
 3. Menu « Journal » : les actions sont là ; tapez « brouillon » dans la recherche.
+
+---
+
+## Étape 10 : .exe, GitHub Actions, mise en ligne
+
+**Plan**
+- Construire un dossier `Agent DER` avec `Agent DER.exe` (PyInstaller, version dossier), sans Python à installer.
+- Un mode `--auto-test` : le programme démarre, ouvre chaque écran, lit un texte d'exemple, remplit le DER d'exemple, vérifie qu'Outlook et le coffre Windows sont présents, puis s'arrête.
+- GitHub Actions (Windows, Python 3.13) : tests, construction, auto-test du .exe, puis le dossier est gardé comme « artifact » (30 jours). **Aucune release publique.**
+
+**Fait**
+- `outils/construire_exe.py` (la recette de construction), `requirements-construction.txt` (PyInstaller 6.16), `.github/workflows/construire.yml`, `lancer.py --auto-test`, section « Installer » dans le README.
+- Construit et vérifié sur cet ordinateur : `dist\Agent DER\Agent DER.exe --auto-test` → OK, en 2,4 s au total (démarrage 0,1 s, DER rempli 0,2 s).
+- Taille : 136 Mo (dont 94 Mo pour PyMuPDF). Les bibliothèques d'IA que PyMuPDF installe sans s'en servir (onnxruntime, numpy, networkx…) sont **exclues** du .exe.
+- Les données du CGP vont dans `donnees\` à côté du .exe ; si ce dossier n'est pas modifiable (ex. Program Files), dans `%LOCALAPPDATA%\Agent DER\donnees`.
+
+**Choix faits seul**
+- Fenêtre noire (console) visible : la fermer arrête l'application. Simple et clair ; on pourra la cacher plus tard (icône près de l'horloge).
+- Le .exe n'est pas signé : Windows affichera « Windows a protégé votre ordinateur » au premier lancement (expliqué dans le README). Signer demande un certificat payant : **décision à valider**.
+- Pas d'icône personnalisée pour l'instant.
+
+**Incertain**
+- Le résultat de la construction sur GitHub : voir ci-dessous (vérifié après le push).
+
+**Test à faire demain**
+1. Sur GitHub : onglet « Actions » › « Construire le .exe » › dernière exécution verte › en bas, « Artifacts » › téléchargez `Agent-DER-windows`.
+2. Décompressez le zip dans Documents, double-cliquez sur `Agent DER.exe` (« Exécuter quand même » si Windows prévient).
+3. Le navigateur s'ouvre : déposez `tests\comptes_rendus\cr05.docx`, vérifiez l'aperçu, créez le PDF.
+4. Fermez la fenêtre noire : l'application s'arrête. Le dossier `donnees` est à côté du .exe.

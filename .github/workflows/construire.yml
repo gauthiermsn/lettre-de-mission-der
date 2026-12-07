@@ -1,0 +1,59 @@
+# Construit l'Agent DER (.exe, version dossier) à chaque push sur main.
+# Le résultat est gardé comme « artifact » de la construction (30 jours), téléchargeable depuis l'onglet Actions.
+# Aucune release publique n'est créée.
+
+name: Construire le .exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-construction.txt
+
+      - name: Installer
+        run: python -m pip install -r requirements-construction.txt
+
+      - name: Tests (extracteur, robustesse, DER, écrans, messagerie simulée)
+        run: |
+          python tests/score.py; if ($LASTEXITCODE) { exit 1 }
+          python tests/test_robustesse.py; if ($LASTEXITCODE) { exit 1 }
+          python tests/test_der.py; if ($LASTEXITCODE) { exit 1 }
+          python tests/test_ecrans.py; if ($LASTEXITCODE) { exit 1 }
+          python tests/test_messagerie.py; if ($LASTEXITCODE) { exit 1 }
+
+      - name: Construire le .exe
+        run: python outils/construire_exe.py
+
+      - name: Vérifier que le .exe démarre
+        run: |
+          & "dist/Agent DER/Agent DER.exe" --auto-test
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Garder le résultat (artifact, pas de release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agent-DER-windows
+          path: dist/Agent DER/
+          retention-days: 30
+          if-no-files-found: error

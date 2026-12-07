@@ -31,7 +31,12 @@ def dossier() -> Path:
         d = Path(sys.executable).resolve().parent / "donnees"
     else:
         d = Path(__file__).resolve().parent.parent / "donnees"
-    d.mkdir(parents=True, exist_ok=True)
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # Dossier du programme non modifiable (ex. Program Files) : on range dans le profil Windows.
+        d = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Agent DER" / "donnees"
+        d.mkdir(parents=True, exist_ok=True)
     return d
 
 

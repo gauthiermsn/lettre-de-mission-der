@@ -47,9 +47,9 @@ def donnees_ecran_modele() -> dict:
 @routeur.post("/api/modele/analyser")
 async def analyser(request: Request, nom: str = "DER.pdf") -> JSONResponse:
     nom = unquote(nom)[:200]
+    octets = await request.body()  # toujours lire le fichier avant de répondre (sinon Windows coupe parfois la connexion)
     if not nom.lower().endswith(".pdf"):
         return _erreur("Déposez le DER vierge du cabinet au format PDF.")
-    octets = await request.body()
     if len(octets) > 30 * 1024 * 1024:
         return _erreur("Ce PDF est trop lourd (plus de 30 Mo).")
     try:

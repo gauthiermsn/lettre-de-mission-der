@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block tete %}<script src="/static/js/preparer.js"></script>{% endblock %}
+{% block tete %}<script src="/static/js/courriel.js"></script><script src="/static/js/preparer.js"></script>{% endblock %}
 {% block contenu %}
 <script id="donnees" type="application/json">{{ donnees | tojson }}</script>
 
@@ -164,16 +164,15 @@
 
     <section class="panneau">
       <div class="panneau-tete"><h2>Le brouillon</h2></div>
-      <div class="meta-mail"><span>À</span><b x-text="email.email.valeur"></b></div>
-      <div class="meta-mail"><span>Objet</span>Votre document d'entrée en relation</div>
-      <div class="message">
-        <p x-text="salutation"></p>
-        <p>Suite à notre rendez-vous du <span x-text="email.date_rdv.valeur"></span>, vous trouverez ci-joint notre document d'entrée en relation.</p>
-        <p>Bien cordialement,</p>
+      <div class="champ select-modele" x-show="emails.modeles.length > 1">
+        <select x-model="modeleMail" aria-label="Modèle d'e-mail"><template x-for="m in emails.modeles" :key="m.id"><option :value="m.id" x-text="m.nom" :selected="m.id === modeleMail"></option></template></select>
       </div>
-      <div class="piece-jointe">
+      <div class="meta-mail"><span>À</span><b x-text="email.email.valeur || '(e-mail du client à compléter)'"></b></div>
+      <div class="meta-mail"><span>Objet</span><span x-text="mailObjet"></span></div>
+      <div class="message corps-mail" x-text="mailCorps"></div>
+      <div class="piece-jointe" x-show="mailModele.joindre_pdf">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
-        <span x-text="nomFichier + ' · signature ajoutée'"></span>
+        <span x-text="nomFichier"></span>
       </div>
       <button class="bouton principal large" type="button" @click="creerBrouillon()">Créer le brouillon</button>
       <p class="mention" x-show="messageBrouillon" x-text="messageBrouillon"></p>

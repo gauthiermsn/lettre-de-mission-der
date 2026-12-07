@@ -106,3 +106,30 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 3. Cliquez « Ouvrir le PDF » : le DER s'ouvre dans un nouvel onglet.
 4. Comparez-le à `app\exemple\DER_vierge_exemple.pdf` : seuls les pointillés ont changé.
 5. `.venv\Scripts\python tests\test_ecrans.py` : tout en ✅.
+
+---
+
+## Étape 6 : onglet E-mail (modèles)
+
+**Plan**
+- Modèles « Envoi du DER » et « Relance si non signé », + « Nouveau modèle » ; objet, message, cases à insérer au curseur ([civilité] [prénom] [nom] [date] [conseiller] [lieu]), signature, « Joindre le DER en PDF », aperçu avec un client d'exemple.
+- Enregistrement local (`donnees/emails.json`) ; « Revenir au texte par défaut ».
+- Le panneau « Le brouillon » de l'écran Préparer utilise le modèle choisi (liste déroulante s'il y en a plusieurs).
+
+**Fait**
+- `app/courriel/gabarit.py` (remplissage côté serveur, pour le vrai brouillon) et `app/static/js/courriel.js` (même règle, pour les aperçus).
+- `app/api_email.py`, écran `email.html` + `email.js`. Vérifié dans Edge : insertion au curseur, nouveau modèle, enregistrement, brouillon à jour sur l'écran Préparer.
+
+**Choix faits seul**
+- [date] = date du rendez-vous. [nom] est écrit « Moreau » (et non « MOREAU ») dans l'e-mail ; « de la Tour » garde sa particule en minuscule.
+- Les deux modèles fournis ne peuvent pas être retirés (seulement remis au texte par défaut) ; les modèles ajoutés peuvent l'être.
+- Un modèle est « utilisé par défaut pour le brouillon » (bouton rond en haut du modèle).
+
+**Incertain**
+- Avec Outlook, la signature vient d'Outlook ; la signature collée ici sert pour Gmail et « autre messagerie » (réglé à l'étape 7).
+
+**Test à faire demain**
+1. Menu « E-mail » : modifiez le message, cliquez dans le texte puis sur « [prénom] » : la case s'insère au curseur.
+2. L'aperçu à droite se met à jour (Monsieur Dupont, en vert).
+3. « + Nouveau modèle », donnez-lui un nom, « Enregistrer le modèle ».
+4. Écran Préparer : déposez un compte rendu ; le brouillon reprend votre texte et votre signature.

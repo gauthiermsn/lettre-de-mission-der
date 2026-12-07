@@ -70,6 +70,8 @@ document.addEventListener("alpine:init", () => {
     return {
       modele,
       reglages: d.reglages,
+      emails: d.emails || { modeles: [], signature: "" },
+      modeleMail: (d.emails && d.emails.par_defaut) || "",
       colonnes: COLONNES_OBJECTIF,
       ...etatDepuis(d.compte_rendu),
 
@@ -306,6 +308,25 @@ document.addEventListener("alpine:init", () => {
         if (this.dernierPdf) return this.dernierPdf.fichier;
         const nom = (this.valeurApercu("nom") || "client").normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "");
         return `DER_${(nom || "client").toUpperCase()}_${jour}.pdf`;
+      },
+      // ---------- Le courriel ----------
+      get mailModele() {
+        return this.emails.modeles.find((m) => m.id === this.modeleMail) || this.emails.modeles[0] || { objet: "", message: "" };
+      },
+      get valeursMail() {
+        return {
+          civilite: this.valeurApercu("civilite"), prenom: this.valeurApercu("prenom"), nom: this.valeurApercu("nom"),
+          date_rdv: String(this.email.date_rdv.valeur || "").trim(), conseiller: this.reglages.conseiller || "",
+          lieu: this.reglages.lieu || "",
+        };
+      },
+      get mailObjet() { return remplirCourriel(this.mailModele.objet, this.valeursMail); },
+      get mailCorps() {
+        const corps = remplirCourriel(this.mailModele.message, this.valeursMail).trimEnd();
+        const sig = (this.emails.signature || "").trim();
+        return sig ? `${corps}
+
+${sig}` : corps;
       },
       get salutation() {
         const civ = this.valeurApercu("civilite");

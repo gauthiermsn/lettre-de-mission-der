@@ -1,0 +1,22 @@
+{
+  "modeles": [
+    {
+      "id": "envoi",
+      "nom": "Envoi du DER",
+      "objet": "Votre document d'entrée en relation",
+      "message": "Bonjour [civilité] [nom],\n\nSuite à notre rendez-vous du [date], vous trouverez ci-joint notre document d'entrée en relation.\n\nJe reste à votre disposition pour toute question.\n\nBien cordialement,",
+      "joindre_pdf": true,
+      "fixe": true
+    },
+    {
+      "id": "relance",
+      "nom": "Relance si non signé",
+      "objet": "Votre document d'entrée en relation",
+      "message": "Bonjour [civilité] [nom],\n\nJe me permets de revenir vers vous au sujet du document d'entrée en relation remis lors de notre rendez-vous du [date]. Pourriez-vous me le retourner signé ?\n\nJe reste à votre disposition pour toute question.\n\nBien cordialement,",
+      "joindre_pdf": true,
+      "fixe": true
+    }
+  ],
+  "par_defaut": "envoi",
+  "signature": "Thomas Higadère\nCabinet Exemple Patrimoine · 01 00 00 00 00"
+}

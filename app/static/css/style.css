@@ -338,3 +338,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .apercu-reel { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; border-radius: 8px; }
 .apercu-reel img { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; }
 .apercu-reel.en-cours { opacity: .65; transition: opacity .2s; }
+.corps-mail { white-space: pre-wrap; margin: 10px 0; }
+.mail-apercu .signature { white-space: pre-wrap; }
+.message.corps-mail { margin: 0 0 10px; }
+.case-a-cocher.petit { font-size: 11.5px; color: var(--texte-2); margin: 0; }
+.select-modele { margin: 0 0 8px; }

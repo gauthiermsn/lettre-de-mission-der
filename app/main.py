@@ -15,6 +15,7 @@ from fastapi.templating import Jinja2Templates
 from . import donnees
 from .api_der import routeur as routeur_der
 from .api_email import donnees_ecran_email, routeur as routeur_email
+from .api_messagerie import etat as etat_messagerie, routeur as routeur_messagerie
 from .api_modele import donnees_ecran_modele, routeur as routeur_modele
 from .donnees import APP, FichierIllisible
 from .extraction import Contexte, LectureImpossible, extracteur_par_defaut, lire_octets, lire_texte_colle
@@ -45,9 +46,10 @@ def compte_rendu_vide() -> dict:
 def donnees_ecran(chemin: str) -> dict:
     if chemin == "/":
         return {"modele": donnees.lire("modele.json"), "compte_rendu": compte_rendu_vide(),
-                "reglages": donnees.lire("reglages.json"), "emails": donnees.lire("emails.json")}
+                "reglages": donnees.lire("reglages.json"), "emails": donnees.lire("emails.json"),
+                "messagerie": etat_messagerie()}
     if chemin == "/reglages":
-        return {"reglages": donnees.lire("reglages.json")}
+        return {"reglages": donnees.lire("reglages.json"), "messagerie": etat_messagerie()}
     return {}
 
 
@@ -124,4 +126,5 @@ async def api_extraire_texte(request: Request) -> JSONResponse:
 app.include_router(routeur_modele)
 app.include_router(routeur_der)
 app.include_router(routeur_email)
+app.include_router(routeur_messagerie)
 enregistrer_ecrans()

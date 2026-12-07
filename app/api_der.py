@@ -108,24 +108,37 @@ async def apercu(request: Request) -> JSONResponse:
     return JSONResponse(infos)
 
 
-@routeur.post("/api/der/creer")
-async def creer(request: Request) -> JSONResponse:
-    """Enregistre le DER rempli dans donnees/DER créés/ (jamais par-dessus un autre)."""
+class CreationImpossible(Exception):
+    """Le DER n'a pas pu être créé ; message destiné au CGP."""
+
+
+def creer_fichier(corps: dict) -> dict:
+    """Remplit le DER et l'enregistre dans donnees/DER créés/ (jamais par-dessus un autre)."""
     debut = time.perf_counter()
     try:
-        corps = await _corps(request)
         pdf, _modele, infos = _preparer(corps)
     except ValueError as e:
-        return _erreur(str(e) or "Demande mal formée.")
+        raise CreationImpossible(str(e) or "Demande mal formée.")
     except Exception:
-        return _erreur("Le DER n'a pas pu être créé.", 500)
+        raise CreationImpossible("Le DER n'a pas pu être créé.")
     try:
         cible = _sans_ecraser(dossier_der(), nom_fichier(infos["nom"]))
         cible.write_bytes(pdf)
     except OSError:
-        return _erreur("Le DER n'a pas pu être enregistré sur cet ordinateur.", 500)
+        raise CreationImpossible("Le DER n'a pas pu être enregistré sur cet ordinateur.")
     infos.update({"fichier": cible.name, "chemin": str(cible), "dossier": str(cible.parent),
                   "temps_total_ms": round((time.perf_counter() - debut) * 1000)})
+    return infos
+
+
+@routeur.post("/api/der/creer")
+async def creer(request: Request) -> JSONResponse:
+    try:
+        infos = creer_fichier(await _corps(request))
+    except ValueError:
+        return _erreur("Demande mal formée.")
+    except CreationImpossible as e:
+        return _erreur(str(e))
     return JSONResponse(infos)
 
 

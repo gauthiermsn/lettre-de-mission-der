@@ -133,3 +133,37 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 2. L'aperçu à droite se met à jour (Monsieur Dupont, en vert).
 3. « + Nouveau modèle », donnez-lui un nom, « Enregistrer le modèle ».
 4. Écran Préparer : déposez un compte rendu ; le brouillon reprend votre texte et votre signature.
+
+---
+
+## Étape 7 : brouillon Outlook / Gmail avec le PDF joint
+
+**Plan**
+- Outlook (pywin32) : créer le mail, l'afficher (Outlook y ajoute la signature par défaut), placer le message avant la signature, joindre le PDF, l'enregistrer dans Brouillons. Jamais `Send`.
+- Gmail : IMAP + mot de passe d'application rangé dans le coffre Windows (keyring) ; dépôt du brouillon dans le dossier « Brouillons ». Pas de SMTP : rien ne peut partir.
+- Repli « Autre messagerie » : lien `mailto:` prérempli + ouverture du dossier du PDF (le PDF est sélectionné dans l'explorateur).
+- Tout tester avec des simulations : aucune vraie boîte mail, aucun envoi.
+
+**Fait**
+- `app/courriel/messagerie.py`, `app/api_messagerie.py` ; écran « Connexion et réglages » (partie boîte mail) vivant ; bouton « Créer le brouillon » branché ; pastille en haut de l'écran Préparer (« Outlook · brouillons », « Gmail connecté · brouillons », « Messagerie : à choisir »…).
+- Si Gmail ou Outlook échoue : message clair + bouton « Ouvrir avec ma messagerie par défaut ».
+- `tests/test_messagerie.py` : 28 vérifications, avec faux Outlook, faux Gmail, faux coffre Windows. Toutes bonnes. Notamment : jamais d'envoi, PDF joint, message avant la signature d'Outlook, mot de passe jamais écrit dans un fichier ni renvoyé à l'écran, « Déconnecter » le retire du coffre.
+- Nouvelles bibliothèques : `pywin32` (seul moyen fiable de piloter Outlook installé) et `keyring` (coffre Windows). Chargées seulement au moment de s'en servir.
+
+**Choix faits seul**
+- Tant qu'aucune messagerie n'est choisie : « Autre messagerie » (la plus sûre : aucune connexion).
+- Gmail : le mot de passe est vérifié (connexion à Gmail) **avant** d'être rangé dans le coffre.
+- Outlook : le brouillon s'ouvre à l'écran **et** est enregistré dans Brouillons.
+- Avec Outlook, la signature collée dans l'onglet E-mail n'est pas ajoutée (celle d'Outlook suffit).
+
+**Incertain / bloqué**
+- Outlook n'est pas installé sur cet ordinateur : code testé seulement en simulation. **À tester demain pour de vrai.**
+- Gmail : jamais connecté pour de vrai (consigne). Le nom du dossier Brouillons est lu dans Gmail (marque « \Drafts »), donc il marche en français comme en anglais ; à confirmer demain.
+- Un lien `mailto:` ne peut pas joindre de fichier : c'est pourquoi le dossier du PDF s'ouvre.
+
+**Test à faire demain** (avec une boîte de test si possible)
+1. « Connexion et réglages » › Gmail : votre adresse + un mot de passe d'application › « Connecter Gmail ».
+2. Écran Préparer : déposez `cr05.docx`, « Créer le brouillon » : le brouillon apparaît dans Gmail › Brouillons, avec le PDF. **Rien n'est envoyé.**
+3. Si Outlook est installé : « Utiliser Outlook », recommencez : le brouillon s'ouvre dans Outlook avec votre signature.
+4. « Autre messagerie » : votre messagerie s'ouvre et l'explorateur montre le PDF.
+5. `.venv\Scripts\python tests\test_messagerie.py` : tout en ✅.

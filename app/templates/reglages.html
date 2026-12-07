@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% block tete %}<script src="/static/js/reglages.js"></script>{% endblock %}
 {% block contenu %}
+<script id="donnees" type="application/json">{{ donnees | tojson }}</script>
 <div class="entete">
   <div>
     <p class="surtitre">UNE SEULE FOIS</p>
@@ -8,34 +10,54 @@
   </div>
 </div>
 
-<div class="grille-2 egale">
+<div class="grille-2 egale" x-data="reglages" x-cloak>
   <section class="panneau">
     <div class="panneau-tete"><h2>Votre boîte mail</h2></div>
 
-    <div class="encart boite-mail">
-      <div class="tete"><h3>Gmail</h3><span class="badge">CONNECTÉ</span></div>
-      <p style="color:var(--texte)">cabinet@exemple.fr</p>
-      <ul>
-        <li>Dépose les brouillons dans votre Gmail</li>
-        <li>Mot de passe d'application gardé dans le coffre Windows</li>
-        <li>N'envoie rien sans vous</li>
-      </ul>
-      <button class="bouton" type="button">Déconnecter</button>
+    <div class="encart boite-mail" :class="{ choisie: m.messagerie === 'gmail' }">
+      <div class="tete"><h3>Gmail</h3>
+        <span class="badge" x-show="m.gmail_connecte">CONNECTÉ</span>
+        <span class="badge discret" x-show="m.messagerie === 'gmail'">CHOISI</span>
+      </div>
+      <template x-if="m.gmail_connecte">
+        <div>
+          <p style="color:var(--texte)" x-text="m.gmail_adresse"></p>
+          <ul>
+            <li>Dépose les brouillons dans votre Gmail</li>
+            <li>Mot de passe d'application gardé dans le coffre Windows</li>
+            <li>N'envoie rien sans vous</li>
+          </ul>
+          <div class="actions">
+            <button class="bouton principal" type="button" x-show="m.messagerie !== 'gmail'" @click="choisir('gmail')">Utiliser Gmail</button>
+            <button class="bouton" type="button" @click="deconnecter()">Déconnecter</button>
+          </div>
+        </div>
+      </template>
+      <template x-if="!m.gmail_connecte">
+        <div>
+          <div class="champ"><label for="gmail-adresse">Adresse Gmail</label><input id="gmail-adresse" type="email" autocomplete="username" x-model="adresse" placeholder="vous@gmail.com"></div>
+          <div class="champ" style="margin-top:8px"><label for="gmail-mdp">Mot de passe d'application (16 lettres)</label><input id="gmail-mdp" type="password" autocomplete="off" x-model="motDePasse"></div>
+          <div class="actions" style="margin-top:10px"><button class="bouton principal" type="button" @click="connecterGmail()" :disabled="enCours" x-text="enCours ? 'Vérification…' : 'Connecter Gmail'"></button></div>
+        </div>
+      </template>
     </div>
 
-    <div class="encart boite-mail">
-      <h3>Outlook (sur cet ordinateur)</h3>
+    <div class="encart boite-mail" :class="{ choisie: m.messagerie === 'outlook' }">
+      <div class="tete"><h3>Outlook (sur cet ordinateur)</h3><span class="badge discret" x-show="m.messagerie === 'outlook'">CHOISI</span></div>
       <p>Utilise Outlook installé sur ce PC, avec votre signature par défaut. Aucun mot de passe à saisir.</p>
-      <button class="bouton principal" type="button">Utiliser Outlook</button>
+      <p class="aide" x-show="!m.outlook_installe">Outlook n'a pas été trouvé sur cet ordinateur.</p>
+      <button class="bouton principal" type="button" x-show="m.messagerie !== 'outlook'" @click="choisir('outlook')" :disabled="!m.outlook_installe">Utiliser Outlook</button>
     </div>
 
-    <div class="encart boite-mail">
-      <h3>Autre messagerie</h3>
+    <div class="encart boite-mail" :class="{ choisie: m.messagerie === 'autre' || !m.messagerie }">
+      <div class="tete"><h3>Autre messagerie</h3><span class="badge discret" x-show="m.messagerie === 'autre' || !m.messagerie" x-text="m.messagerie ? 'CHOISI' : 'PAR DÉFAUT'"></span></div>
       <p>Le mail s'ouvre prérempli dans votre messagerie, avec le dossier du PDF à joindre.</p>
-      <button class="bouton" type="button">Choisir</button>
+      <button class="bouton" type="button" x-show="m.messagerie !== 'autre'" @click="choisir('autre')">Choisir</button>
     </div>
+    <p class="avertissement" x-show="erreur" x-text="erreur"></p>
+    <p class="mention" x-show="message" x-text="message"></p>
 
-    <p class="note">Gmail : créez un mot de passe d'application dans votre compte Google (Sécurité › Mots de passe des applications). Il reste sur cet ordinateur, dans le coffre Windows. Vous pouvez le révoquer à tout moment depuis votre compte Google.</p>
+    <p class="note">Gmail : créez un mot de passe d'application dans votre compte Google (Sécurité › Validation en deux étapes › Mots de passe des applications). Il reste sur cet ordinateur, dans le coffre Windows. Vous pouvez le révoquer à tout moment depuis votre compte Google.</p>
   </section>
 
   <section class="panneau">

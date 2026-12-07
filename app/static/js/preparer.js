@@ -71,6 +71,10 @@ document.addEventListener("alpine:init", () => {
       modele,
       reglages: d.reglages,
       emails: d.emails || { modeles: [], signature: "" },
+      messagerie: d.messagerie || {},
+      brouillonEnCours: false,
+      erreurBrouillon: "",
+      repliMailto: "",
       modeleMail: (d.emails && d.emails.par_defaut) || "",
       colonnes: COLONNES_OBJECTIF,
       ...etatDepuis(d.compte_rendu),
@@ -323,7 +327,8 @@ document.addEventListener("alpine:init", () => {
       get mailObjet() { return remplirCourriel(this.mailModele.objet, this.valeursMail); },
       get mailCorps() {
         const corps = remplirCourriel(this.mailModele.message, this.valeursMail).trimEnd();
-        const sig = (this.emails.signature || "").trim();
+        // Avec Outlook, c'est la signature d'Outlook qui est ajoutée.
+        const sig = this.messagerie.messagerie === "outlook" ? "" : (this.emails.signature || "").trim();
         return sig ? `${corps}
 
 ${sig}` : corps;
@@ -334,8 +339,37 @@ ${sig}` : corps;
         const nomJoli = nom ? nom.charAt(0).toUpperCase() + nom.slice(1).toLowerCase() : "";
         return ["Bonjour", civ, nomJoli].filter(Boolean).join(" ") + ",";
       },
-      creerBrouillon() {
-        this.messageBrouillon = "Écran de démonstration : la création du brouillon arrive à l'étape 7.";
+      get pastilleMessagerie() {
+        const m = this.messagerie || {};
+        if (m.messagerie === "outlook") return "Outlook · brouillons";
+        if (m.messagerie === "gmail") return m.gmail_connecte ? "Gmail connecté · brouillons" : "Gmail à reconnecter";
+        if (m.messagerie === "autre") return "Autre messagerie · mail prérempli";
+        return "Messagerie : à choisir";
+      },
+      async creerBrouillon() {
+        this.brouillonEnCours = true;
+        this.messageBrouillon = "";
+        this.erreurBrouillon = "";
+        this.repliMailto = "";
+        try {
+          const rep = await fetch("/api/brouillon", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ der: this.donneesDer(), modele_mail: this.mailModele.id }),
+          });
+          const res = await rep.json();
+          if (!rep.ok || res.erreur) {
+            this.erreurBrouillon = res.erreur || "Le brouillon n'a pas pu être créé.";
+            if (res.repli) this.repliMailto = res.repli.mailto;
+            return;
+          }
+          if (res.fichier) this.dernierPdf = { ...(this.dernierPdf || {}), fichier: res.fichier };
+          this.messageBrouillon = res.message + (res.fichier ? ` PDF : ${res.fichier}.` : "");
+          if (res.mailto) window.location.href = res.mailto; // ouvre la messagerie par défaut
+        } catch (e) {
+          this.erreurBrouillon = "L'application ne répond pas. Relancez l'Agent DER, puis réessayez.";
+        } finally {
+          this.brouillonEnCours = false;
+        }
       },
     };
   });

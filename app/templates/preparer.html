@@ -10,7 +10,7 @@
     <h1 class="titre">Préparer un DER, <em>en une minute.</em></h1>
     <p class="chapo">Déposez le compte rendu, vérifiez, créez le brouillon.</p>
   </div>
-  <span class="pastille-statut">Gmail connecté · brouillons</span>
+  <a class="pastille-statut" href="/reglages" x-text="pastilleMessagerie"></a>
 </div>
 
 <div class="grille-2">
@@ -174,8 +174,10 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
         <span x-text="nomFichier"></span>
       </div>
-      <button class="bouton principal large" type="button" @click="creerBrouillon()">Créer le brouillon</button>
+      <button class="bouton principal large" type="button" @click="creerBrouillon()" :disabled="brouillonEnCours" x-text="brouillonEnCours ? 'Préparation…' : 'Créer le brouillon'"></button>
       <p class="mention" x-show="messageBrouillon" x-text="messageBrouillon"></p>
+      <p class="avertissement" x-show="erreurBrouillon" x-text="erreurBrouillon"></p>
+      <a class="bouton large" x-show="repliMailto" :href="repliMailto">Ouvrir avec ma messagerie par défaut</a>
       <p class="mention">Rien n'est envoyé : vous relisez et envoyez vous-même.</p>
     </section>
   </div>

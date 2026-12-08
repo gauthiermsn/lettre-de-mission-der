@@ -50,18 +50,21 @@ document.addEventListener("alpine:init", () => {
     // Les cases de l'écran, construites à partir du modèle et de ce que l'extraction a trouvé.
     function etatDepuis(cr) {
       const valeurs = cr.valeurs || {};
+      // Une case par passage du modèle (même si rien n'a été trouvé).
+      const champs = (modele.passages || []).map((p) => ({ ...p, ...nouvelleCase(valeurs[p.id]) }));
+      // Si le DER contient déjà l'e-mail ou la date du rendez-vous : une seule case, partagée avec l'e-mail.
+      const duDer = (id) => champs.find((c) => c.id === id);
       return {
         cr,
-        // Une case par passage du modèle (même si rien n'a été trouvé).
-        champs: (modele.passages || []).map((p) => ({ ...p, ...nouvelleCase(valeurs[p.id]) })),
+        champs,
         objectifs: (cr.objectifs || []).map((o) => ({
           objectif: nouvelleCase(o.objectif),
           horizon: nouvelleCase(o.horizon),
           montant: nouvelleCase(o.montant),
         })),
         email: {
-          email: nouvelleCase(cr.email && cr.email.email),
-          date_rdv: nouvelleCase(cr.email && cr.email.date_rdv),
+          email: duDer("email") || nouvelleCase(cr.email && cr.email.email),
+          date_rdv: duDer("date_rdv") || nouvelleCase(cr.email && cr.email.date_rdv),
         },
       };
     }
@@ -237,9 +240,13 @@ document.addEventListener("alpine:init", () => {
       get nbVidesDer() { return this.casesDer.filter((c) => this.etat(c) === "completer").length; },
       get nbCasesTotal() { return this.nbCasesDer + 2; },
       get nbRemplies() {
-        const emailRemplies = [this.email.email, this.email.date_rdv].filter((c) => this.etat(c) !== "completer").length;
+        const emailRemplies = [this.email.email, this.email.date_rdv].filter((c) => !this.dansDer(c) && this.etat(c) !== "completer").length;
         return this.nbCasesDer - this.nbVidesDer + emailRemplies;
       },
+
+      dansDer(c) { return this.champs.includes(c); },
+      // Données d'un ancien client encore présentes dans le DER créé (contrôle rouge très visible)
+      get restesAnciens() { return (this.apercuInfos && this.apercuInfos.restes_anciens) || []; },
 
       // ---------- Contrôles ----------
       get controles() {
@@ -266,7 +273,8 @@ document.addEventListener("alpine:init", () => {
         }
         if (!this.messagerie.messagerie) liste.push({ ok: false, texte: "Messagerie à choisir dans les réglages" });
         if (this.objectifsEnTrop) liste.push({ ok: false, texte: "Trop d'objectifs pour le tableau du modèle" });
-        if (a && a.polices_exactes === false) liste.push({ ok: false, texte: "Police du modèle remplacée" });
+        const avertPolice = ((a && a.avertissements) || []).some((t) => /^Police du modèle remplacée/.test(t));
+        if (a && a.polices_exactes === false && !avertPolice) liste.push({ ok: false, texte: "Police du modèle remplacée" });
         ((a && a.avertissements) || []).forEach((t) => {
           if (!/n'a que \d+ lignes/.test(t)) liste.push({ ok: false, texte: t });
         });

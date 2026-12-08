@@ -7,72 +7,123 @@
   <div>
     <p class="surtitre">UNE SEULE FOIS</p>
     <h1 class="titre">Votre DER, <em>votre modèle.</em></h1>
-    <p class="chapo">Déposez votre DER vierge, sans aucun nom de client. Choisissez les passages qui changent d'un client à l'autre : tout le reste restera identique, mot pour mot.</p>
+    <p class="chapo">Déposez 2 DER déjà remplis pour 2 clients différents. Ce qui change de l'un à l'autre devient une case ; tout le reste restera identique, mot pour mot.</p>
   </div>
 </div>
 
-<div class="grille-2 egale">
-  <section class="panneau">
-    <div class="panneau-tete"><h2>Le DER du cabinet</h2><span class="info" x-show="source === 'exemple' && !enCours">exemple fictif</span></div>
-    <input type="file" id="fichier-modele" accept=".pdf" hidden @change="choisir($event)">
-    <div class="depot" :class="{ survol: survol }" @dragover.prevent="survol = true" @dragleave.prevent="survol = false" @drop.prevent="deposer($event)">
-      <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1H3.5A2.5 2.5 0 0 0 1 3.5v15A2.5 2.5 0 0 0 3.5 21h13a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M12 1v7h7"/></svg>
-      <div>
-        <div class="nom" x-text="enCours ? 'Analyse en cours…' : modele.fichier"></div>
-        <div class="detail" x-text="`${modele.pages || 0} page${(modele.pages || 0) > 1 ? 's' : ''} · ${nonEnregistre ? 'pas encore enregistré' : (source === 'exemple' ? 'DER d\'exemple, à remplacer par le vôtre' : 'modèle enregistré')}`"></div>
+<section class="panneau">
+  <div class="panneau-tete"><h2>Vos 2 DER remplis</h2>
+    <span class="info" x-text="etat"></span>
+  </div>
+  <input type="file" id="fichier-1" accept=".pdf" hidden @change="choisir($event, '1')">
+  <input type="file" id="fichier-2" accept=".pdf" hidden @change="choisir($event, '2')">
+  <input type="file" id="fichier-vierge" accept=".pdf" hidden @change="choisirVierge($event)">
+  <div class="grille-2 egale depots-2">
+    <template x-for="cote in ['1', '2']" :key="cote">
+      <div class="depot" :class="{ survol: survol === cote, 'depot-vide': !deposes[cote] }"
+           @dragover.prevent="survol = cote" @dragleave.prevent="survol = ''" @drop.prevent="deposer($event, cote)">
+        <svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 1H3.5A2.5 2.5 0 0 0 1 3.5v15A2.5 2.5 0 0 0 3.5 21h13a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M12 1v7h7"/></svg>
+        <div>
+          <div class="nom" x-text="`DER du client ${cote}`"></div>
+          <div class="detail" x-text="enCours === cote ? 'Lecture…' : (deposes[cote] || 'Glissez ici un DER rempli (PDF)')"></div>
+        </div>
+        <button class="bouton" type="button" @click="document.getElementById(`fichier-${cote}`).click()" x-text="deposes[cote] ? 'Changer' : 'Choisir'"></button>
       </div>
-      <button class="bouton" type="button" @click="document.getElementById('fichier-modele').click()">Remplacer</button>
-    </div>
-    <p class="avertissement" x-show="erreur" x-text="erreur"></p>
+    </template>
+  </div>
+  <p class="texte-2 petit-texte">Ils restent sur cet ordinateur : rien n'est envoyé. Vous n'avez qu'un DER vierge à pointillés ?
+    <a href="#" class="lien" @click.prevent="document.getElementById('fichier-vierge').click()">Déposez-le ici</a>.</p>
+  <p class="avertissement" x-show="erreur" x-text="erreur"></p>
+</section>
 
-    <div class="pages-onglets" x-show="(modele.tailles_pages || []).length > 1">
-      <template x-for="(t, i) in modele.tailles_pages" :key="i">
-        <button type="button" class="onglet" :class="{ actif: page === i }" @click="page = i" x-text="`Page ${i + 1}`"></button>
-      </template>
+<div class="grille-modele" x-show="(modele.tailles_pages || []).length">
+  <section class="panneau">
+    <div class="panneau-tete"><h2>Aperçu</h2>
+      <div class="pages-onglets" style="margin:0" x-show="(modele.tailles_pages || []).length > 1">
+        <template x-for="(t, i) in modele.tailles_pages" :key="i">
+          <button type="button" class="onglet petit" :class="{ actif: page === i, marque: pagesAvecCases.includes(i) }" @click="page = i" x-text="i + 1"></button>
+        </template>
+      </div>
     </div>
-    <div class="apercu-pdf" x-show="(modele.tailles_pages || []).length">
-      <img :src="imagePage" alt="Aperçu de la page du DER">
-      <template x-for="r in reperesPage" :key="r.cle">
-        <div class="repere-zone" :class="{ allume: r.cle === survolee, inconnu: r.inconnu }" :style="r.style" :title="r.titre"></div>
-      </template>
+    <div :class="deuxApercus ? 'apercus-2' : ''">
+      <div>
+        <p class="legende-apercu" x-show="deuxApercus" x-text="`Base : ${modele.fichier || ''}`"></p>
+        <div class="apercu-pdf" :class="{ 'en-selection': ajout }" x-ref="base"
+             @mousedown.prevent="debutSelection($event)" @mousemove="suiteSelection($event)" @mouseup="finSelection($event)" @mouseleave="annulerTrace()">
+          <img :src="image(modele.pdf)" alt="Aperçu du DER" draggable="false">
+          <template x-for="r in reperes(false)" :key="r.cle">
+            <div class="repere-zone" :class="{ allume: r.case === survolee, inconnu: r.inconnu }" :style="r.style" :title="r.titre"
+                 @mouseenter="survolee = r.case" @mouseleave="survolee = ''"></div>
+          </template>
+          <div class="repere-zone selection" x-show="trace" :style="trace"></div>
+          <div class="repere-zone selection" x-show="choix && choix.zone.page === page" :style="choix ? styleRect(choix.zone.rect, modele.tailles_pages) : ''"></div>
+        </div>
+      </div>
+      <div x-show="deuxApercus">
+        <p class="legende-apercu" x-text="`Autre DER : ${modele.fichier_autre || ''}`"></p>
+        <div class="apercu-pdf">
+          <img :src="image(modele.pdf_autre)" alt="Aperçu de l'autre DER" draggable="false" x-show="page < (modele.tailles_pages_autre || []).length">
+          <template x-for="r in reperes(true)" :key="r.cle">
+            <div class="repere-zone" :class="{ allume: r.case === survolee, inconnu: r.inconnu }" :style="r.style" :title="r.titre"
+                 @mouseenter="survolee = r.case" @mouseleave="survolee = ''"></div>
+          </template>
+        </div>
+      </div>
     </div>
-    <p class="texte-2" style="margin:14px 0 0">En jaune : les passages repérés. Pour en ajouter un autre, utilisez « + Ajouter un passage ».</p>
+    <p class="texte-2 petit-texte" x-show="!ajout">Surligné : ce qui change d'un client à l'autre. Le reste ne sera jamais modifié.</p>
+    <p class="mention" x-show="ajout">Cliquez sur un mot, ou entourez le passage avec la souris, dans <span x-text="deuxApercus ? 'le DER de base (à gauche)' : 'l’aperçu'"></span>.</p>
   </section>
 
   <section class="panneau">
-    <div class="panneau-tete"><h2>Ce qui change d'un client à l'autre</h2><button class="bouton discret" type="button" @click="ajout = !ajout">+ Ajouter un passage</button></div>
-    <p class="texte-2" style="margin:0">Proposé automatiquement à partir de votre DER : l'application y écrira les informations de chaque client. Vérifiez, puis enregistrez.</p>
-
-    <div class="encart" x-show="ajout">
-      <div class="champ"><label for="texte-ajout">Texte exact du passage, tel qu'il est écrit dans le PDF</label><input id="texte-ajout" x-model="ajoutTexte" placeholder="ex. Client EXEMPLE"></div>
-      <div class="champ" style="margin-top:8px"><label for="devient-ajout">Devient</label>
-        <select id="devient-ajout" x-model="ajoutDevient"><template x-for="d in devient" :key="d[0]"><option :value="d[0]" x-text="d[1]"></option></template><option value="autre">Autre : case à remplir à la main</option></select>
-      </div>
-      <div class="actions" style="margin-top:10px"><button class="bouton principal petit" type="button" @click="ajouter()">Chercher et ajouter</button></div>
+    <div class="panneau-tete"><h2>Ce qui change d'un client à l'autre</h2>
+      <button class="bouton discret" type="button" @click="basculerAjout()" x-text="ajout ? 'Fermer' : '+ Ajouter un passage'"></button>
     </div>
 
-    <table class="tableau">
-      <thead><tr><th>PASSAGE DU DER</th><th>DEVIENT</th><th>TROUVÉ</th><th></th></tr></thead>
-      <tbody>
-        <template x-for="(z, i) in modele.zones" :key="z.id">
-          <tr @mouseenter="survolee = z.id; page = z.page" @mouseleave="survolee = ''">
-            <td><span x-text="z.libelle"></span> <span class="original" x-text="z.original"></span></td>
-            <td class="devient">
-              <select x-model="z.texte" @change="modifie = true">
-                <template x-for="d in optionsPour(z)" :key="d[0]"><option :value="d[0]" x-text="d[1]" :selected="d[0] === z.texte"></option></template>
-              </select>
-            </td>
-            <td class="trouve" x-text="`✓ page ${z.page + 1}`"></td>
-            <td><button class="croix" type="button" title="Ne pas remplir ce passage" @click="retirer(i)">×</button></td>
-          </tr>
-        </template>
-        <tr><td>Tableau « Objectif · Horizon · Montant »</td><td class="devient" x-text="modele.objectifs.present ? `vos objectifs (${modele.objectifs.lignes_tableau} lignes)` : '—'"></td><td :class="modele.objectifs.present ? 'trouve' : 'absent'" x-text="modele.objectifs.present ? `✓ page ${modele.objectifs.page + 1}` : 'absent'"></td><td></td></tr>
-        <tr><td>Informations complémentaires</td><td class="devient" x-text="modele.informations_complementaires.present ? 'texte « À ajouter au DER »' : '—'"></td><td :class="modele.informations_complementaires.present ? 'trouve' : 'absent'" x-text="modele.informations_complementaires.present ? `✓ page ${modele.informations_complementaires.page + 1}` : 'absent'"></td><td></td></tr>
-        <tr><td>Support de remise</td><td class="devient" x-text="modele.support_remise.present ? 'support (réglages)' : '—'"></td><td :class="modele.support_remise.present ? 'trouve' : 'absent'" x-text="modele.support_remise.present ? '✓' : 'absent'"></td><td></td></tr>
-      </tbody>
-    </table>
-    <p class="avertissement" x-show="modele.objectifs.estime">Tableau des objectifs sans traits : lignes estimées, vérifiez sur le DER créé.</p>
-    <button class="bouton principal" type="button" @click="enregistrer()" :disabled="enCours">Enregistrer le modèle</button>
+    <div class="encart" x-show="ajout">
+      <template x-if="choix">
+        <div>
+          <p class="texte-2" style="margin:0 0 8px">Passage choisi, page <span x-text="choix.zone.page + 1"></span> : <strong x-text="`« ${choix.zone.original} »`"></strong></p>
+          <div class="ligne-case">
+            <input x-model="choix.nom" aria-label="Nom de la case" placeholder="Nom de la case">
+            <select x-model="choix.type" aria-label="Ce que devient ce passage">
+              <template x-for="t in types" :key="t[0]"><option :value="t[0]" x-text="t[0] === 'autre' ? 'Autre (à la main)' : t[1]"></option></template>
+            </select>
+          </div>
+          <div class="actions" style="margin-top:10px"><button class="bouton principal petit" type="button" @click="ajouterChoix()">Ajouter</button>
+            <button class="bouton petit" type="button" @click="choix = null">Annuler</button></div>
+        </div>
+      </template>
+      <div x-show="!choix">
+        <p class="texte-2" style="margin:0 0 8px">Ou tapez le texte exact du passage :</p>
+        <div class="ligne-case"><input x-model="ajoutTexte" placeholder="ex. Madame Juliette BERNARDIN-ROUX" aria-label="Texte exact">
+          <button class="bouton petit" type="button" @click="chercherTexte()">Chercher</button></div>
+      </div>
+    </div>
+
+    <div class="liste-cases">
+      <template x-for="(c, i) in modele.cases || []" :key="c.id">
+        <div class="case" :class="{ allume: c.id === survolee }" @mouseenter="survolee = c.id; allerA(c)" @mouseleave="survolee = ''">
+          <div class="ligne-case">
+            <input x-model="c.nom" @input="modifie = true" aria-label="Nom de la case">
+            <select :value="c.type" @change="changerType(c, $event.target.value)" aria-label="Type de la case">
+              <template x-for="t in types" :key="t[0]"><option :value="t[0]" :selected="t[0] === c.type" x-text="t[0] === 'autre' ? 'Autre (à la main)' : t[1]"></option></template>
+            </select>
+            <button class="croix" type="button" title="Retirer cette case" @click="retirer(i)">×</button>
+          </div>
+          <p class="detail-case" x-text="detailCase(c)"></p>
+        </div>
+      </template>
+      <div class="case fixe" x-show="modele.objectifs && modele.objectifs.present">
+        <div class="ligne-case"><strong>Vos objectifs</strong></div>
+        <p class="detail-case" x-text="modele.objectifs.present ? `Tableau page ${modele.objectifs.page + 1} · ${modele.objectifs.lignes_tableau} ligne${modele.objectifs.lignes_tableau > 1 ? 's' : ''} · rempli depuis le compte rendu` : ''"></p>
+      </div>
+      <p class="texte-2" x-show="!(modele.cases || []).length && !(modele.objectifs || {}).present">Aucune case pour l'instant.</p>
+    </div>
+    <p class="avertissement" x-show="(modele.non_repris || []).length" x-text="`Vu seulement dans l'autre DER, non repris : ${(modele.non_repris || []).join(' ; ')}`"></p>
+    <p class="avertissement" x-show="retraitAncien">Case retirée : le texte de l'ancien client restera tel quel dans le DER (un contrôle rouge le signalera).</p>
+    <div class="actions" style="margin-top:14px">
+      <button class="bouton principal" type="button" @click="enregistrer()" :disabled="!!enCours">C'est bon, enregistrer</button>
+    </div>
     <p class="mention" x-show="message" x-text="message"></p>
   </section>
 </div>

@@ -99,11 +99,11 @@
     <section class="panneau">
       <div class="panneau-tete"><h2>3 · Pour l’e-mail</h2></div>
       <div class="champs">
-        <div class="champ" :title="bulle(email.email)">
+        <div class="champ" :title="bulle(email.email)" x-show="!dansDer(email.email)">
           <label for="champ-email"><span>E-mail du client</span><span class="confiance" :class="etat(email.email)" x-text="libelle(email.email)"></span></label>
           <input id="champ-email" x-model="email.email.valeur" @input="email.email.touchee = true">
         </div>
-        <div class="champ" :title="bulle(email.date_rdv)">
+        <div class="champ" :title="bulle(email.date_rdv)" x-show="!dansDer(email.date_rdv)">
           <label for="champ-rdv"><span>Date du rendez-vous</span><span class="confiance" :class="etat(email.date_rdv)" x-text="libelle(email.date_rdv)"></span></label>
           <input id="champ-rdv" x-model="email.date_rdv.valeur" @input="email.date_rdv.touchee = true">
         </div>
@@ -115,6 +115,9 @@
   <div class="colonne">
     <section class="panneau">
       <div class="panneau-tete"><h2>Contrôles</h2><span class="badge">PRÊT À RELIRE</span></div>
+      <template x-for="t in restesAnciens" :key="t">
+        <div class="alerte-rouge" role="alert" x-text="`⚠ ${t}`"></div>
+      </template>
       <div class="controles">
         <template x-for="c in controles" :key="c.texte">
           <span :class="c.ok ? 'ok' : 'alerte'" x-text="c.texte"></span>

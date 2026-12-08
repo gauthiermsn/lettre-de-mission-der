@@ -297,3 +297,23 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 9. **Tests** : bons passages, bon type, signatures intactes, aucun reste de l'ancien client, comparaison en moins de 3 s, reste du PDF identique au pixel près.
 
 **Données réelles** : vos 2 DER restent dans `donnees/` (jamais sur GitHub). Votre DER n'est jamais copié dans le dépôt ; je l'ai seulement lu pour comprendre sa structure.
+
+### Résultat (8 décembre)
+
+Fait :
+- **Mon modèle** demande 2 DER remplis pour 2 clients. Le DER vierge à pointillés reste possible (lien sous les dépôts).
+- **Comparaison** (`app/der/comparaison.py`) : les 2 PDF sont lus mot à mot, toutes pages. Ce qui est identique ne bouge jamais ; ce qui diffère devient une case. Types reconnus par regex : client (civilité · prénom · nom), date de remise, date du rendez-vous, adresse, e-mail, conseiller, lieu, support de remise, sinon « Autre » (« Passage page 6 »). Une même valeur à plusieurs endroits = une seule case. Le tableau d'objectifs est reconnu comme un seul tableau, même avec 1 ligne d'un côté et 3 de l'autre.
+- **Écran** : les 2 DER côte à côte, différences surlignées ; à droite les cases en langage simple (renommer, changer le type, retirer) ; « + Ajouter un passage » par clic ou en entourant le texte dans l'aperçu (saisie du texte en secours) ; « C'est bon, enregistrer ».
+- **Remplissage** : le texte de l'ancien client est réellement retiré du PDF (pas juste caché), puis la nouvelle valeur est écrite. Les propriétés du PDF sont nettoyées.
+- **Sécurité** : après chaque DER créé, on cherche les valeurs des anciens clients. S'il en reste une : bandeau rouge « Le nom de l'ancien client apparaît encore page X ».
+- **Polices Type3** : impossible de les réutiliser ; l'application choisit la police la plus proche (largeur + épaisseur du trait) et affiche « Police du modèle remplacée par … ».
+- **Préparer** : si le DER contient l'e-mail du client, une seule case sert au DER et au brouillon.
+- **Compte rendu MAR-07** : tableau lu cellule par cellule, « garde une épargne de précaution » n'est plus un objectif. Ajouté au banc (cr21).
+
+Tests : `tests/test_comparaison.py` (2 DER fictifs dans `tests/der_paire`, créés par `outils/creer_der_paire.py`) : comparaison 0,2 s, bons types, signatures intactes, aucun reste, pages identiques au pixel près hors des passages. Banc : 100 %, 0 « sûr » faux. Tous les autres tests au vert.
+
+Limites connues :
+- Si la nouvelle valeur est plus courte que l'ancienne, un blanc reste avant le texte qui suit (« Remis le 5 janvier 2027   par ») : on ne déplace jamais le texte du cabinet.
+- Le DER de base est celui qui a le plus de lignes d'objectifs.
+- Une différence présente dans un seul DER (ex. une ligne en plus ailleurs que dans le tableau) est signalée « non reprise ».
+- Vérifié aussi sur le vrai DER de Gauthier, en local seulement (rien copié dans le dépôt).

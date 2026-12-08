@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 
 from . import donnees, historique
 from .der import stockage
-from .der.remplir import remplir, verifier_reste_identique
+from .der.remplir import remplir, restes_anciens, verifier_reste_identique
 
 routeur = APIRouter()
 DOSSIER_DER = "DER créés"
@@ -66,6 +66,7 @@ def _preparer(corps: dict) -> tuple[bytes, dict, dict]:
     pdf, rapport = remplir(octets_modele, modele, valeurs, objectifs, str(corps.get("informations") or ""), support)
     t_remplir = time.perf_counter() - debut
     differentes = verifier_reste_identique(octets_modele, pdf, rapport.zones_modifiees)
+    restes = restes_anciens(pdf, modele, rapport.ecrits)  # données d'un ancien client encore présentes ?
     avertissements = list(rapport.avertissements)
     if any("charlie" in v.lower() for v in valeurs.values()) or "charlie" in str(corps.get("informations", "")).lower():
         avertissements.append("Le mot « Charlie » figure dans une case : vérifiez que c'est bien voulu.")
@@ -77,6 +78,7 @@ def _preparer(corps: dict) -> tuple[bytes, dict, dict]:
         "passages_modele": len(modele.get("zones", [])),
         "temps_ms": round(t_remplir * 1000),
         "nom": valeurs.get("nom", ""),
+        "restes_anciens": restes,
     }
     return pdf, modele, infos
 

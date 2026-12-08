@@ -16,6 +16,8 @@ CHAMPS: dict[str, dict] = {
 }
 # Ces valeurs viennent des réglages, pas du compte rendu (lecture seule à l'écran).
 REGLAGES = {"lieu": "Lieu", "conseiller": "Conseiller", "support": "Support de remise"}
+# Remplis tout seuls, jamais affichés comme une case : l'accord (« soussigné{e} ») et la phrase du support.
+AUTOMATIQUES = {"e", "support_phrase"}
 
 # Libellé trouvé devant un pointillé -> ce qu'il devient. Le premier qui correspond gagne ;
 # on regarde la fin du libellé (« Remis le … par … » : « par » -> conseiller).
@@ -72,7 +74,7 @@ def passages_depuis_zones(zones: list[dict], libres: dict[str, str] | None = Non
     utilises: list[str] = []
     for z in zones:
         for c in champs_du_gabarit(z.get("texte", "")):
-            if c not in utilises and c not in REGLAGES:
+            if c not in utilises and c not in REGLAGES and c not in AUTOMATIQUES:
                 utilises.append(c)
     ordre = list(CHAMPS)
     utilises.sort(key=lambda c: ordre.index(c) if c in ordre else len(ordre))

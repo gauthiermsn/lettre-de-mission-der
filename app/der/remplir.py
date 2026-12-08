@@ -1,12 +1,13 @@
 """Remplissage du DER : seuls les passages choisis changent.
 
-Pour chaque passage rempli :
-1. on cache les pointillés sous un rectangle de la couleur du fond ;
-2. on écrit la valeur au même endroit, même police, même taille, même couleur.
-Le contenu du modèle n'est jamais retouché : on ajoute seulement par-dessus. (L'effacement
-« par caviardage » de MuPDF décale parfois le mot suivant d'une lettre : refusé.)
-Un passage vide reste tel quel dans le PDF (ses pointillés restent).
-Le PDF du modèle n'est jamais modifié : on travaille sur une copie en mémoire.
+Deux sortes de modèles :
+- DER vierge à pointillés : on cache les pointillés sous un rectangle de la couleur du fond, puis on
+  écrit la valeur par-dessus. Un passage vide garde ses pointillés.
+- Modèle fait à partir de 2 DER remplis (« comparaison ») : la base contient les données d'un ancien
+  client. Ses passages sont EFFACÉS du PDF (le texte disparaît vraiment : impossible de le copier-coller),
+  même si la nouvelle valeur est vide, puis la nouvelle valeur est écrite au même endroit.
+Toujours : même police (ou la plus proche, signalée), même taille, même couleur ; le reste du PDF est
+identique. Le PDF du modèle n'est jamais modifié : on travaille sur une copie en mémoire.
 """
 
 from __future__ import annotations
@@ -14,6 +15,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import pymupdf
+
+import re
+import unicodedata
 
 from .champs import remplir_gabarit
 from .polices import Polices
@@ -26,6 +30,7 @@ class Rapport:
     zones_modifiees: list[tuple[int, list[float]]] = field(default_factory=list)  # (page, rect) écrits ou effacés
     avertissements: list[str] = field(default_factory=list)
     polices_exactes: bool = True
+    ecrits: list[str] = field(default_factory=list)
 
     def ajouter(self, page: int, rect: pymupdf.Rect) -> None:
         self.zones_modifiees.append((page, [round(v, 2) for v in rect]))
@@ -63,8 +68,9 @@ def _cacher(page: pymupdf.Page, rendu: pymupdf.Pixmap, bande: pymupdf.Rect) -> N
 
 
 def _ecrire(page: pymupdf.Page, polices: Polices, rapport: Rapport, texte: str, origine: tuple[float, float],
-            police: str, taille: float, couleur: int, largeur: float, nom_passage: str) -> None:
-    p = polices.pour(page, police, texte)
+            police: str, taille: float, couleur: int, largeur: float, nom_passage: str,
+            proche: dict | None = None) -> None:
+    p = polices.pour(page, police, texte, proche)
     if not p.exacte:
         rapport.polices_exactes = False
         if p.explication:
@@ -107,26 +113,59 @@ def remplir(octets_modele: bytes, modele: dict, valeurs: dict[str, str], objecti
     valeurs = {k: str(v or "").strip() for k, v in (valeurs or {}).items()}
     if support:
         valeurs["support"] = support.lower()
+    civ = valeurs.get("civilite", "").lower()
+    valeurs["e"] = "e" if civ.startswith(("madame", "mme", "mademoiselle", "mlle")) else (
+        "" if civ.startswith(("monsieur", "m.")) else "(e)")
+    phrases = (modele.get("support_remise") or {}).get("phrases") or {}
+    valeurs["support_phrase"] = phrases.get((support or "").strip().capitalize()) or phrases.get("Non précisé", "")
+    proches = modele.get("polices_proches") or {}
+    effacements: dict[int, list[list[float]]] = {}
+    ecrits: list[str] = []
 
     # 1. Ce qu'on écrit, page par page
     a_ecrire: dict[int, list[tuple]] = {}
-    for z in modele.get("zones", []):
+    zones = modele.get("zones", [])
+    suites: dict[str, list[dict]] = {}
+    for z in zones:
+        if z.get("effacer"):
+            effacements.setdefault(z["page"], []).append(z["effacer"])
+        if z.get("suite_de"):
+            suites.setdefault(z["suite_de"], []).append(z)
+    for z in zones:
+        if z.get("suite_de"):
+            continue  # écrit avec la première ligne de son passage
         texte = remplir_gabarit(z.get("texte", ""), valeurs)
         if not texte:
-            continue  # vide : le passage reste tel quel
-        a_ecrire.setdefault(z["page"], []).append(
-            (z["rect"], tuple(z["origine"]), texte, z["police"], z["taille"], z.get("couleur", 0),
-             max(z.get("largeur_dispo", 0), z["rect"][2] - z["rect"][0]), z.get("libelle") or z.get("original", "")))
+            continue  # vide : pointillés gardés (DER vierge) ou passage effacé (comparaison)
+        ecrits.append(texte)
+        nom = z.get("libelle") or z.get("original", "")
+        efface = bool(z.get("effacer"))
+        places = [z] + suites.get(z["id"], [])
+        if len(places) > 1:  # un passage sur plusieurs lignes : le texte y est réparti
+            p = polices.pour(doc[z["page"]], z["police"], texte, proches.get(z["police"]))
+            morceaux = _couper_en_lignes(p.font, texte, z["taille"], min(pl["largeur_dispo"] for pl in places))
+            if len(morceaux) > len(places):
+                morceaux = morceaux[: len(places) - 1] + [" ".join(morceaux[len(places) - 1:])]
+        else:
+            morceaux = [texte]
+        for pl, morceau in zip(places, morceaux):
+            a_ecrire.setdefault(pl["page"], []).append(
+                (None if efface else pl["rect"], tuple(pl["origine"]), morceau, pl["police"], pl["taille"],
+                 pl.get("couleur", 0), max(pl.get("largeur_dispo", 0), pl["rect"][2] - pl["rect"][0]), nom))
 
     obj = modele.get("objectifs") or {}
+    if obj.get("present") and obj.get("effacer"):
+        effacements.setdefault(obj["page"], []).extend(obj["effacer"])  # objectifs de l'ancien client
     if obj.get("present") and objectifs:
         lignes = obj["lignes"][: obj.get("lignes_tableau", len(obj["lignes"]))]
-        for (y0, y1), o in zip(lignes, objectifs):
+        bases = obj.get("bases") or []
+        for k, ((y0, y1), o) in enumerate(zip(lignes, objectifs)):
             for col, (x0, x1) in obj["colonnes"].items():
                 texte = " ".join(str(o.get(col, "") or "").split())
                 if not texte:
                     continue
-                base = y0 + (y1 - y0) / 2 + obj["taille"] * 0.35
+                ecrits.append(texte)
+                base = bases[k] if k < len(bases) else y0 + (y1 - y0) / 2 + obj["taille"] * 0.35
                 a_ecrire.setdefault(obj["page"], []).append(
                     (None, (x0, base), texte, obj["police"], obj["taille"], obj.get("couleur", 0), x1 - x0,
                      "Objectifs"))
@@ -163,7 +202,17 @@ def remplir(octets_modele: bytes, modele: dict, valeurs: dict[str, str], objecti
                                                            infos.get("couleur", 0), r.width,
                                                            "Informations complémentaires"))
 
-    # 2. Effacer les pointillés concernés, puis écrire
+    # 2. Effacer pour de bon les passages de l'ancien client (modèle fait à partir de 2 DER remplis)
+    for num, rects in effacements.items():
+        page = doc[num]
+        for r in rects:
+            page.add_redact_annot(pymupdf.Rect(r), fill=False)
+            rapport.ajouter(num, pymupdf.Rect(r))
+        page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+    if effacements:
+        _nettoyer_proprietes(doc, modele)
+
+    # 3. Cacher les pointillés concernés, puis écrire
     for num, elements in a_ecrire.items():
         page = doc[num]
         rendu = page.get_pixmap(dpi=72, alpha=False)  # pour connaître la couleur du fond
@@ -181,9 +230,9 @@ def remplir(octets_modele: bytes, modele: dict, valeurs: dict[str, str], objecti
                     rapport.avertir("Informations complémentaires : texte trop long pour la place disponible.")
                 rapport.ajouter(num, origine)
                 continue
-            _ecrire(page, polices, rapport, texte, origine, police, taille, couleur, largeur, nom)
+            _ecrire(page, polices, rapport, texte, origine, police, taille, couleur, largeur, nom, proches.get(police))
 
-    # 3. Support de remise : une croix dans la bonne case
+    # 4. Support de remise : une croix dans la bonne case
     sup = modele.get("support_remise") or {}
     if sup.get("cases") and support:
         choix = next((c for c in sup["cases"] if c.lower() == support.strip().lower()), None)
@@ -196,9 +245,69 @@ def remplir(octets_modele: bytes, modele: dict, valeurs: dict[str, str], objecti
             page.draw_line((r.x0 + m, r.y1 - m), (r.x1 - m, r.y0 + m), color=(0, 0, 0), width=1)
             rapport.ajouter(case["page"], r)
 
+    rapport.ecrits = ecrits
     octets = doc.tobytes(garbage=1, deflate=True)
     doc.close()
     return octets, rapport
+
+
+def _normal(t: str) -> str:
+    t = "".join(c for c in unicodedata.normalize("NFD", t or "") if unicodedata.category(c) != "Mn").lower()
+    return " ".join(re.sub(r"[\u2019']", "'", t).split())
+
+
+def _nettoyer_proprietes(doc: pymupdf.Document, modele: dict) -> None:
+    """Titre, sujet, mots-clés… du PDF : on retire ceux qui citent un ancien client."""
+    anciens = [_normal(a["texte"]) for a in modele.get("anciennes_valeurs", []) if a.get("texte")]
+    meta = dict(doc.metadata or {})
+    change = False
+    for cle in ("title", "subject", "keywords", "author"):
+        if meta.get(cle) and any(a in _normal(meta[cle]) for a in anciens):
+            meta[cle] = ""
+            change = True
+    if change:
+        doc.set_metadata(meta)
+    try:
+        xml = doc.get_xml_metadata()
+        if xml and any(a in _normal(xml) for a in anciens):
+            doc.del_xml_metadata()
+    except Exception:
+        pass
+
+
+GENRES = {
+    "client": "Le nom de l'ancien client", "adresse": "L'adresse de l'ancien client",
+    "email": "L'e-mail de l'ancien client", "date_remise": "Une date de l'ancien DER",
+    "date_rdv": "Une date de l'ancien DER", "objectif": "Un objectif de l'ancien client",
+}
+
+
+def restes_anciens(octets: bytes, modele: dict, ecrits: list[str]) -> list[str]:
+    """Cherche dans le DER créé les valeurs des anciens clients (texte, titre, propriétés).
+
+    Une valeur que le nouveau client a lui aussi (même objectif, même date) n'est pas comptée.
+    Renvoie des messages clairs, vides si tout va bien.
+    """
+    anciens = modele.get("anciennes_valeurs") or []
+    if not anciens:
+        return []
+    nouveaux = " | ".join(_normal(e) for e in ecrits)
+    messages = []
+    with pymupdf.open(stream=octets, filetype="pdf") as doc:
+        pages = [f" {_normal(p.get_text())} " for p in doc]
+        meta = _normal(" ".join(str(v) for v in (doc.metadata or {}).values() if v))
+        toc = _normal(" ".join(t[1] for t in doc.get_toc()))
+        for a in anciens:
+            n = _normal(a.get("texte", ""))
+            if len(n) < 3 or (n and n in nouveaux):
+                continue
+            ou = [str(i + 1) for i, t in enumerate(pages) if re.search(rf"(?<![\w]){re.escape(n)}(?![\w])", t)]
+            qui = GENRES.get(a.get("genre"), "Un passage de l'ancien DER")
+            if ou:
+                messages.append(f"{qui} apparaît encore page {', '.join(ou)} (« {a['texte'][:40]} »).")
+            elif n in meta or n in toc:
+                messages.append(f"{qui} apparaît encore dans les propriétés du PDF (« {a['texte'][:40]} »).")
+    return messages
 
 
 def verifier_reste_identique(octets_modele: bytes, octets_genere: bytes, zones: list[tuple[int, list[float]]],

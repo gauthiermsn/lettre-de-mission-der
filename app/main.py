@@ -18,6 +18,7 @@ from .api_email import donnees_ecran_email, routeur as routeur_email
 from .api_messagerie import etat as etat_messagerie, routeur as routeur_messagerie
 from .api_modele import donnees_ecran_modele, routeur as routeur_modele
 from .api_reglages import routeur as routeur_reglages
+from .der import stockage
 from .donnees import APP, FichierIllisible
 from .extraction import Contexte, LectureImpossible, extracteur_par_defaut, lire_octets, lire_texte_colle
 
@@ -50,7 +51,7 @@ def compte_rendu_vide() -> dict:
 
 def donnees_ecran(chemin: str) -> dict:
     if chemin == "/":
-        return {"modele": donnees.lire("modele.json"), "compte_rendu": compte_rendu_vide(),
+        return {"modele": stockage.modele_actif(), "compte_rendu": compte_rendu_vide(),
                 "reglages": donnees.lire("reglages.json"), "emails": donnees.lire("emails.json"),
                 "messagerie": etat_messagerie()}
     if chemin == "/reglages":
@@ -86,7 +87,7 @@ def erreur(message: str, code: int = 400) -> JSONResponse:
 
 def _extraire(texte: str, nom: str, t_lecture: float) -> JSONResponse:
     try:
-        modele = donnees.lire("modele.json")
+        modele = stockage.modele_actif()
         reglages = donnees.lire("reglages.json")
     except FichierIllisible as e:
         return erreur(str(e), 500)

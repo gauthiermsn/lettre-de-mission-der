@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from .interface import A_VERIFIER, Champ
+from .interface import A_VERIFIER, SUR, Champ
 from .montants import MontantTrouve, _lettres_en_nombre, est_exclu, trouver_montants
 from .texte import Phrase
 
@@ -57,6 +57,10 @@ _REVENUS_FAIBLE = re.compile(
 RE_NEGATION_AVANT = re.compile(
     r"(?:pas de sujet|\bdéjà\b|pas besoin d[e']|ne (?:veut|souhaite) pas|aucun besoin d[e']|sans objet)"
     r"\W+(?:\w+\W+){0,2}$", re.IGNORECASE)
+# « La cliente garde une épargne de précaution » : ce qu'elle a déjà, pas un objectif.
+RE_DEJA_EN_PLACE = re.compile(
+    r"\b(?:garde|gardent|conserve|conservent|poss[èe]de|poss[èe]dent|dispose d[e']|disposent d[e']|a d[ée]j[àa])\b"
+    r"[^.;\n]{0,30}$", re.IGNORECASE)
 RE_NEGATION_APRES = re.compile(
     r"\s*[=:]?\s*(?:pas (?:sa|son|une|leur) (?:préoccupation|priorité)|déjà (?:en place|couvert))", re.IGNORECASE)
 
@@ -149,6 +153,7 @@ def _categories(segment_texte: str) -> list[tuple[str, int, int, bool]]:
             trouvees.append(("Revenus complémentaires", m.start(), m.end(), True))
     trouvees = [t for t in trouvees
                 if not (RE_NEGATION_AVANT.search(segment_texte[max(0, t[1] - 40):t[1]])
+                        or RE_DEJA_EN_PLACE.search(segment_texte[max(0, t[1] - 45):t[1]])
                         or RE_NEGATION_APRES.match(segment_texte, t[2]))]
     noms = {t[0] for t in trouvees}
     if "Revenus complémentaires" in noms:  # « revenus complémentaires pour la retraite »
@@ -204,7 +209,85 @@ def _montant_proche(texte: str, seg: Segment, position_cat: int) -> MontantTrouv
     return min(candidats, key=lambda m: abs(m.debut - position_cat))
 
 
+RE_CELLULE_HORIZON = re.compile(r"terme|\bans?\b|ann[ée]es?|mois|\b20\d\d\b", re.IGNORECASE)
+RE_CELLULE_MONTANT = re.compile(r"\d[\d\s.,]*\s*(?:k\s*)?(?:€|euros?|k\b|M€)|non (?:chiffr|d[ée]fini)|[àa] d[ée]finir|^[—-]$",
+                                re.IGNORECASE)
+RE_SEPARATEUR = re.compile(r"\s*\|\s*|\t+|\s{3,}")
+
+
+def _entete(cellules: list[str]) -> list[str] | None:
+    """« Objectif · Horizon · Montant envisagé » (dans n'importe quel ordre) -> ordre des colonnes."""
+    ordre = []
+    for c in cellules:
+        c2 = c.strip().lower()
+        if re.match(r"^objectifs?\b", c2):
+            ordre.append("objectif")
+        elif re.match(r"^horizons?\b", c2):
+            ordre.append("horizon")
+        elif re.match(r"^montants?\b", c2):
+            ordre.append("montant")
+        else:
+            return None
+    return ordre if sorted(ordre) == ["horizon", "montant", "objectif"] else None
+
+
+def _rangee_valide(cases: dict[str, str]) -> bool:
+    return (bool(cases["objectif"].strip()) and len(cases["objectif"]) <= 80
+            and bool(RE_CELLULE_HORIZON.search(cases["horizon"])) and bool(RE_CELLULE_MONTANT.search(cases["montant"].strip())))
+
+
+def objectifs_du_tableau(texte: str) -> list[dict[str, Champ]] | None:
+    """Un tableau Objectif / Horizon / Montant, lu tel quel.
+
+    Il arrive de deux façons : une cellule par ligne (PDF lu cellule par cellule), ou une ligne par
+    rangée avec des séparateurs (« | », tabulation). None : pas de tableau.
+    """
+    lignes = [l.strip() for l in texte.split("\n")]
+    for i in range(len(lignes)):
+        # a) une cellule par ligne
+        ordre = _entete(lignes[i:i + 3]) if i + 3 <= len(lignes) else None
+        if ordre:
+            rangees = []
+            j = i + 3
+            while j + 3 <= len(lignes):
+                cases = dict(zip(ordre, lignes[j:j + 3]))
+                if not _rangee_valide(cases):
+                    break
+                rangees.append(cases)
+                j += 3
+            if rangees:
+                return _champs_tableau(rangees, lignes[i:j])
+        # b) une ligne par rangée
+        cellules = [c for c in RE_SEPARATEUR.split(lignes[i].strip("| ")) if c.strip()]
+        ordre = _entete(cellules) if len(cellules) == 3 else None
+        if ordre:
+            rangees = []
+            for l in lignes[i + 1:]:
+                if l and re.fullmatch(r"[|\-:\s+]*", l):
+                    continue  # ligne de séparation « |---|---| »
+                cellules = [c for c in RE_SEPARATEUR.split(l.strip("| ")) if c.strip()]
+                if len(cellules) != 3:
+                    break
+                cases = dict(zip(ordre, cellules))
+                if not _rangee_valide(cases):
+                    break
+                rangees.append(cases)
+            if rangees:
+                return _champs_tableau(rangees, lignes[i:i + 1 + len(rangees)])
+    return None
+
+
+def _champs_tableau(rangees: list[dict[str, str]], source: list[str]) -> list[dict[str, Champ]]:
+    """Un tableau dressé par le CGP : chaque case est reprise telle quelle (sûre)."""
+    phrase = " · ".join(source)[:300]
+    return [{k: Champ.trouve(" ".join(r[k].split()), SUR, phrase) for k in ("objectif", "horizon", "montant")}
+            for r in rangees]
+
+
 def trouver_objectifs(texte: str, liste: list[Phrase], depot: date) -> list[dict[str, Champ]]:
+    tableau = objectifs_du_tableau(texte)
+    if tableau is not None:
+        return tableau  # le CGP a dressé la liste : on ne cherche pas d'autres objectifs dans le texte
     lignes = texte.split("\n")
     # Lignes rattachées à un titre « Objectifs : » / « Elle souhaite : »
     sous_titre: set[int] = set()

@@ -280,3 +280,20 @@ Tenu au fil de l'eau. Chaque étape : plan, ce qui est fait, choix faits seul, i
 8. **Tests demain, dans l'ordre** : ① Gmail : connecter puis « Créer le brouillon » avec `cr05.docx` → brouillon + PDF dans Gmail, rien d'envoyé.
 9. ② Votre vrai DER vierge dans « Mon modèle », puis un DER rempli : comparez au modèle. ③ Télécharger l'artifact et double-cliquer sur le .exe. ④ Outlook si vous l'avez.
 10. ⑤ Réglages (date ORIAS passée → alerte). ⑥ Clients et Journal. ⑦ `tests	est_messagerie.py` et les autres tests en ligne de commande.
+
+---
+
+## « Mon modèle » par comparaison de 2 DER remplis (demande du 8 décembre)
+
+**Plan**
+1. **Banc de tests** : ajouter le compte rendu fictif MAR-07 (`cr21.pdf`). Extracteur : un tableau lu cellule par cellule (Objectif / Horizon / Montant puis les valeurs, une par ligne) donne des objectifs complets ; « garde une épargne de précaution » n'est pas un objectif.
+2. **2 DER fictifs** (`tests/der_paire/`), même structure que le vôtre, imprimés par Edge comme le vôtre (polices Type3) : un client avec 1 objectif, une cliente avec 3 objectifs, nom dans le texte (« Je soussigné / soussignée »), date en couverture et dans l'attestation, adresse, e-mail, phrase sur le support, signatures « Lu et approuvé, le ..... / ..... / ..... ».
+3. **Comparaison** (`app/der/comparaison.py`) : les mots des 2 DER, dans l'ordre de lecture, comparés d'un bloc (une page qui déborde ne gêne pas). Identique = texte du cabinet, jamais touché. Différent = une case. Dates, noms (avec civilité), adresses, e-mails reconnus par regex ; « soussigné / soussignée » s'accorde tout seul. Une même valeur à plusieurs endroits = une seule case. Le tableau d'objectifs = un seul tableau, même avec un nombre de lignes différent. Doute = case « Autre » nommée « Passage page N ».
+4. **Base du DER généré** : celui des 2 DER qui a le plus de lignes d'objectifs. Ses passages client sont **vraiment effacés** du PDF (et pas seulement cachés : sinon on pourrait copier-coller le nom de l'ancien client). Vérifié sur votre DER : l'effacement ne bouge rien d'autre, au pixel près.
+5. **Sécurité** : après chaque DER créé, on cherche dans le PDF (texte, titre, propriétés) les valeurs des anciens clients. S'il en reste une : contrôle rouge « Le nom de l'ancien client apparaît encore page X ».
+6. **Polices** : police embarquée en partie (ex. Playfair) réutilisée si toutes les lettres y sont ; sinon, et pour les polices Type3, la police installée la plus proche (mesurée sur la largeur des lettres du modèle). Contrôle orange « Police du modèle remplacée ».
+7. **Écran Mon modèle** : dépôt de 2 DER (ou d'un DER vierge, comme avant) ; aperçu des 2 DER côte à côte, différences surlignées ; à droite, les cases en langage simple (renommer, changer le type, retirer) ; « + Ajouter un passage » en cliquant ou en entourant le texte dans l'aperçu ; « C'est bon, enregistrer ».
+8. **Écran Préparer** : les cases du modèle, avec leur nom, remplies depuis le compte rendu quand c'est possible. Jamais bloquant.
+9. **Tests** : bons passages, bon type, signatures intactes, aucun reste de l'ancien client, comparaison en moins de 3 s, reste du PDF identique au pixel près.
+
+**Données réelles** : vos 2 DER restent dans `donnees/` (jamais sur GitHub). Votre DER n'est jamais copié dans le dépôt ; je l'ai seulement lu pour comprendre sa structure.
